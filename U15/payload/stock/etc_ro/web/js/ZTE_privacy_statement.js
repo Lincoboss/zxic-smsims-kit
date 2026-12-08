@@ -1,0 +1,1 @@
+define(["knockout","service","jquery","config/config","underscore"],function(n,e,i,c,o){return{init:function(){}}});

@@ -1,0 +1,84 @@
+/* pages.css - 各内页统一版式（标题 / 信息行 / 表单控件 / 表格 / 说明），作用域限定在 .form-body 以免影响登录页 */
+/* 页面整体下移一点（登录页除外） */
+body:not(:has(#loginForms)) #mainContainer{margin-top:16px !important;}
+body:not(:has(#loginForms)) #left{margin-top:0 !important;}
+#left{padding:10px !important;}
+#leftmenu{margin-top:2px !important;}
+
+/* 页面卡片 */
+#container .form-body{
+  background:#fff !important;border:1px solid #e6ecf4 !important;border-radius:16px !important;
+  padding:16px 18px 18px !important;box-shadow:0 2px 14px rgba(15,23,42,.06) !important;
+  margin:0 0 16px !important;box-sizing:border-box !important;float:none !important;}
+#container .form-body .form-title{
+  font-size:15.5px !important;font-weight:600 !important;color:#1e293b !important;background:none !important;
+  border:0 !important;border-bottom:1px solid #eef2f7 !important;padding:0 0 12px 16px !important;margin:0 0 6px !important;
+  line-height:1.4 !important;text-align:left !important;word-break:break-all !important;}
+#container .form-body .content{background:transparent !important;border:0 !important;padding:0 !important;margin:0 !important;}
+
+/* 信息行 / 表单行 */
+#container .form-body .content > .row-fluid,
+#container .form-body .content .row-fluid{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;gap:12px !important;
+  padding:10px 2px !important;margin:0 !important;border-bottom:1px dashed #eef2f7 !important;min-height:0 !important;float:none !important;}
+#container .form-body .content .row-fluid:last-child{border-bottom:0 !important;}
+#container .form-body .content .row-fluid > label.side-right{
+  flex:0 0 40% !important;float:none !important;width:auto !important;text-align:left !important;color:#94a3b8 !important;
+  font-size:13px !important;font-weight:400 !important;line-height:1.6 !important;padding:0 !important;margin:0 !important;}
+#container .form-body .content .row-fluid > label.span8,
+#container .form-body .content .row-fluid > span.span8,
+#container .form-body .content .row-fluid > div.span8{
+  flex:1 1 auto !important;float:none !important;width:auto !important;min-width:0 !important;text-align:right !important;
+  color:#0f172a !important;font-weight:600 !important;font-size:13.5px !important;line-height:1.6 !important;
+  padding:0 !important;margin:0 !important;word-break:break-all !important;}
+#container .form-body .content .row-fluid.side-right{justify-content:flex-end !important;border-bottom:0 !important;padding-top:14px !important;}
+#container .form-body .content .row-fluid a{color:#2563eb !important;text-decoration:none !important;margin-left:8px;font-weight:600 !important;font-size:12.5px !important;}
+#container .form-body .content .row-fluid a:hover{text-decoration:underline !important;}
+
+/* 表单控件 */
+#container .form-body input[type=text],#container .form-body input[type=password],#container .form-body input[type=number],
+#container .form-body select,#container .form-body textarea{
+  height:36px !important;line-height:36px !important;border:1px solid #d6dee8 !important;border-radius:9px !important;
+  background:#fff !important;color:#1e293b !important;padding:0 10px !important;font-size:13.5px !important;
+  box-sizing:border-box !important;min-width:120px;box-shadow:none !important;}
+#container .form-body textarea{height:auto !important;min-height:72px !important;line-height:1.6 !important;padding:8px 10px !important;}
+#container .form-body input[type=text]:focus,#container .form-body input[type=password]:focus,#container .form-body select:focus,
+#container .form-body textarea:focus{border-color:#2563eb !important;box-shadow:0 0 0 3px rgba(37,99,235,.14) !important;outline:none !important;}
+#container .form-body input[type=radio],#container .form-body input[type=checkbox]{vertical-align:middle !important;margin:0 4px 0 12px !important;}
+#container .form-body label:not(.side-right){color:#334155 !important;font-size:13.5px !important;}
+
+/* 按钮 */
+#container .form-body .btn-1{background:#2563eb !important;background-image:none !important;border:0 !important;border-radius:10px !important;
+  color:#fff !important;height:38px !important;line-height:38px !important;padding:0 18px !important;font-size:14px !important;
+  font-weight:600 !important;box-shadow:0 6px 16px rgba(37,99,235,.24) !important;filter:none !important;text-shadow:none !important;
+  margin:0 0 0 8px !important;width:auto !important;}
+#container .form-body .btn-1:hover{background:#1d4ed8 !important;}
+#container .form-body .btn-1.disabled,#container .form-body .btn-1[disabled]{background:#cbd5e1 !important;box-shadow:none !important;cursor:not-allowed !important;}
+
+/* 表格 */
+#container .form-body .ko-grid{width:100% !important;border-collapse:collapse !important;font-size:13px !important;background:transparent !important;margin:0 !important;}
+#container .form-body .ko-grid th{border:0 !important;border-bottom:1px solid #eef2f7 !important;background:#fafcff !important;
+  color:#64748b !important;font-weight:500 !important;text-align:left !important;padding:9px 10px !important;font-size:12px !important;}
+#container .form-body .ko-grid td{border:0 !important;border-bottom:1px solid #f2f6fb !important;padding:10px !important;
+  color:#334155 !important;text-align:left !important;}
+#container .form-body .ko-grid tr:hover td{background:#f7faff !important;}
+#container .form-body .ko-grid .btn-1{height:28px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;margin:0 !important;}
+#container .ko-grid-container{margin:0 !important;}
+
+/* 说明区 */
+#container .form-body .form-note{border:0 !important;background:#f8fafc !important;border-radius:12px !important;
+  padding:10px 14px !important;margin-top:14px !important;color:#64748b !important;font-size:12.5px !important;line-height:1.8 !important;}
+#container .form-body .form-note .notes-title{display:none !important;}
+#container .form-body .form-note li{background-image:none !important;padding-left:0 !important;line-height:1.9 !important;}
+
+/* 手机端 */
+@media (max-width:900px){
+  body:not(:has(#loginForms)) #mainContainer{margin-top:12px !important;}
+  #container .form-body{padding:14px 14px 16px !important;border-radius:14px !important;}
+  #container .form-body .content .row-fluid{flex-wrap:wrap !important;gap:4px !important;padding:9px 2px !important;}
+  #container .form-body .content .row-fluid > label.side-right{flex:0 0 100% !important;}
+  #container .form-body .content .row-fluid > label.span8,
+  #container .form-body .content .row-fluid > span.span8,
+  #container .form-body .content .row-fluid > div.span8{flex:1 1 100% !important;text-align:left !important;}
+  #container .form-body .content .row-fluid.side-right{justify-content:flex-start !important;}
+}

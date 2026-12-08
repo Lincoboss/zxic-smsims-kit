@@ -1,0 +1,1 @@
+define(function(){var a={HAS_LOGIN:false,HAS_WIFI:false,HAS_BATTERY:false,GUEST_HASH:[],maxApnNumber:10,WEBUI_TITLE:"4G Hostless Modem",WIFI_SUPPORT_QR_CODE:false,AP_STATION_SUPPORT:false,AUTO_MODES:[{name:"4G Only",value:"Only_LTE"}]};return a});

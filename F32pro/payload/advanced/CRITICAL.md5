@@ -1,0 +1,16 @@
+/etc_ro/web/index.html	e705fc50c033ce512fe292adf71f2180	8956
+/etc_ro/web/js/main.js	1c9db54af58bf924fe266c478678d638	1052
+/etc_ro/web/js/app.js	75f978f3d2de70801e64fdb9cad6a83b	341
+/etc_ro/web/js/ext/f32_home.js	e472b462f7eab7e9858f2d7def830da6	17086
+/etc_ro/web/js/config/ufi/mf93d/menu.js	f7c42c05bd63ab47cab0fdee19ba8621	5432
+/etc_ro/web/tmpl/home.html	3019df517d692b3837b90bd84a4e66e8	5152
+/etc_ro/web/css/ui2.css	5ef961df84b80c8ff9c12060aeb7404a	32121
+/etc_ro/web/css/pages2.css	429169f1bba73b37a62691297cc5128b	24232
+/bin/goahead	c0f0fa9fba20b54c81fe336571b952b9	216292
+/sbin/atweb	a269ba027789c27e09d25275e3d18444	31286
+/sbin/rm_dev.sh	1f2045f40f186a87d1e319620a05205e	1194
+/sbin/internet.sh	6a6e10d90586852ec9e2a02717f8e87f	3480
+/sbin/sysstat.sh	597c121daf683ab5ae706914727edfc4	520
+/etc_ro/web/i18n/Messages_en.properties	8b5be44c1f60f8970238359ffbf61d20	57880
+/etc_ro/web/i18n/Messages_zh-cn.properties	c08d6f10add1e2237d264189bc1eb4de	55238
+/etc_ro/web/js/service.js	73ca06f1a4586767d727a874b75c66cf	112473

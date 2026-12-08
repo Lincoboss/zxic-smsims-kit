@@ -1,0 +1,20 @@
+<link rel="stylesheet" href="theme/advanced.css">
+<div id="innerContainer" class="u15-advanced"><div id="u15IMEI">
+    <div class="row header-row"><div class="col-xs-1"><a href="#home"><img alt="返回首页" src="img/arrow-back.png"></a></div><div class="col-xs-11"><div class="form-title"><h1 data-trans="advanced_settings">高级设置</h1></div></div></div>
+    <div class="row"><div class="col-xs-2 advanced-nav"></div><div class="col-xs-10 advanced-content">
+        <div class="form-body"><div class="advanced-imei"><h3 class="form-title">IMEI修改</h3>
+            <label>当前 IMEI</label>
+            <div class="advanced-imei-transition" aria-live="polite">
+                <div id="currentIMEI" class="advanced-current-imei" data-bind="text: current"></div>
+                <div id="pendingIMEI" data-bind="visible: pending">
+                    <div class="advanced-imei-pending"><div class="advanced-imei-target"><div class="advanced-imei-arrow" aria-hidden="true">↓</div><div id="savedIMEI" class="advanced-current-imei" aria-label="已写入的新 IMEI" data-bind="text: saved"></div></div><span class="advanced-imei-reboot">需重启生效</span></div>
+                </div>
+            </div>
+            <form data-bind="submit: save"><label for="newIMEI">新 IMEI</label><input id="newIMEI" class="form-control" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="请输入 15 位 IMEI" aria-describedby="imeiCheckNote" data-bind="value: newImei, valueUpdate: 'input', disable: busy">
+                <p id="imeiCheckNote" class="advanced-note">最后一位为校验位，由前 14 位计算得出。提交前检查格式和校验位，写入后通过两条查询确认结果。</p>
+                <div class="advanced-actions"><button id="saveIMEI" type="submit" class="btn btn-primary" data-bind="disable: busy() || !canWrite(), text: busy() ? '处理中…' : '修改 IMEI'"></button><button id="refreshIMEI" type="button" class="btn btn-default" data-bind="click: refresh, disable: busy">刷新当前 IMEI</button></div>
+            </form>
+            <div id="imeiMessage" role="status" class="advanced-message" data-bind="visible: message, text: message, css: {'advanced-error': error}"></div>
+        </div></div>
+    </div></div>
+</div></div>

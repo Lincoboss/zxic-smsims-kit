@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="theme/advanced.css">
+<div id="innerContainer" class="u15-advanced"><div id="u15AT">
+    <div class="row header-row"><div class="col-xs-1"><a href="#home"><img alt="返回首页" src="img/arrow-back.png"></a></div><div class="col-xs-11"><div class="form-title"><h1 data-trans="advanced_settings">高级设置</h1></div></div></div>
+    <div class="row"><div class="col-xs-2 advanced-nav"></div><div class="col-xs-10 advanced-content">
+        <div class="form-body"><h3 class="form-title">AT命令</h3>
+            <p class="advanced-note">选择分类或搜索命令、说明关键词，点击填入右侧。Enter 发送，↑ / ↓ 选择历史命令。设备是否支持以实际返回为准。</p>
+            <div class="advanced-terminal">
+                <aside class="advanced-command-browser"><h4>常用命令</h4><label class="sr-only" for="atSearch">搜索命令</label><input id="atSearch" class="form-control" type="search" placeholder="搜索命令 / 关键词" data-bind="value: keyword, valueUpdate: 'input', event: {input: filterChanged}"><label class="sr-only" for="atCategory">命令分类</label><select id="atCategory" class="form-control" data-bind="options: categories, optionsText: 'label', optionsValue: 'value', value: category, event: {change: filterChanged}"></select><div class="advanced-command-count" data-bind="text: filteredCommands().length + ' / ' + commands.length + ' 条'"></div><div id="atCommandList" class="advanced-command-list" data-bind="foreach: filteredCommands"><button type="button" data-bind="click: $root.chooseCommand, attr: {title: description}"><span data-bind="text: label"></span><code data-bind="text: command"></code><small data-bind="text: categoryLabel + (kind === 'query' ? '' : ' · 设置')"></small></button></div><p class="advanced-note" data-bind="visible: !filteredCommands().length">没有匹配的命令，请更换关键词。</p></aside>
+                <div><form data-bind="submit: send"><label for="atInput">命令输入</label><div class="advanced-command-line"><input id="atInput" class="form-control" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="例如 AT+CSQ" data-bind="value: command, valueUpdate: 'input', event: {keydown: commandKeydown}, disable: busy"><button id="sendAT" class="btn btn-primary" type="submit" data-bind="disable: busy, text: busy() ? '执行中…' : '发送'"></button></div></form>
+                    <div id="atMessage" role="status" class="advanced-message" data-bind="visible: message, text: message, css: {'advanced-error': error}"></div>
+                    <pre id="atLog" class="advanced-log" aria-label="AT 命令日志" tabindex="0" data-bind="text: log() || '等待发送命令…'"></pre>
+                    <div class="advanced-log-actions"><span class="advanced-note">日志在切换菜单后保留，刷新网页后清空。</span><div><button id="clearATLog" class="btn btn-default" type="button" data-bind="click: clearLog, disable: busy">清空日志</button> <button id="downloadATLog" class="btn btn-default" type="button" data-bind="click: downloadLog, disable: !log()">下载日志</button></div></div>
+                </div>
+            </div>
+        </div>
+    </div></div>
+</div></div>

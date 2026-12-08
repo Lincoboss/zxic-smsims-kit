@@ -1,0 +1,181 @@
+
+/* ============================================================
+   modern3.css - ????????????????WiFi?
+   ???????????????? .row-fluid / .span3 / .span9 / .ko-grid / .btn-1
+   ============================================================ */
+html, body{
+  background:#eef2f7 !important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;
+  color:#23324a !important;
+}
+html body{ min-width:0 !important; padding-bottom:0 !important; }
+a{ color:#2563eb !important; }
+
+/* ---------- ?? ---------- */
+#topStatus{ background:linear-gradient(90deg,#1e3a8a,#2563eb) !important; color:#fff !important;
+  border-radius:0 0 14px 14px !important; padding:6px 14px !important; }
+#topStatus a,#topStatus span{ color:#fff !important; }
+#mainBody-fluid{ padding:0 10px; }
+
+/* ---------- ???????????? 100vh?---------- */
+#loginForms{ background:transparent !important; height:auto !important; }
+#loginForms .lg-split{ display:flex; width:100%; min-height:0 !important; height:auto !important; align-items:stretch;
+  border-radius:16px; overflow:hidden; box-shadow:0 8px 30px rgba(15,23,42,.10); background:#fff; margin:16px 0 30px; }
+#loginForms .lg-hero{ position:relative; flex:1 1 52%; min-height:360px; max-height:520px; overflow:hidden;
+  background:linear-gradient(135deg,#1d4ed8,#0ea5e9 55%,#22d3ee); }
+#loginForms .lg-hero-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+#loginForms .lg-hero-veil{ position:absolute; inset:0; background:linear-gradient(120deg,rgba(10,25,60,.55),rgba(10,25,60,.15)); }
+#loginForms .lg-hero-text{ position:absolute; left:40px; bottom:36px; color:#fff; z-index:2; }
+#loginForms .lg-hero-title{ display:block; font-size:30px; font-weight:700; letter-spacing:2px; }
+#loginForms .lg-hero-sub{ display:block; margin-top:8px; font-size:13px; opacity:.9; }
+#loginForms .lg-panel{ flex:1 1 48%; display:flex; align-items:center; justify-content:center; padding:40px 24px; }
+#loginForms .lg-panel-inner{ width:100%; max-width:340px; }
+#loginForms .login_frame{ background:none !important; width:auto !important; height:auto !important;
+  display:block !important; text-align:left !important; padding:0 !important; min-height:0 !important; }
+#loginForms .lg-title{ font-size:21px !important; font-weight:600 !important; color:#1e293b !important; margin:0 0 20px !important; text-align:center !important; }
+#loginForms .field-group{ width:auto !important; margin:0 0 13px !important; text-align:left !important; line-height:normal !important; }
+#loginForms .field-group_l, #loginForms #frmPIN.field-group_r{ display:none !important; }
+#loginForms .field-group_r{ display:block !important; width:100% !important; }
+#loginForms .lg-desc{ color:#64748b !important; font-size:13px !important; }
+#loginForms .lg-alert{ background:#fef2f2 !important; border:1px solid #fecaca !important; color:#b91c1c !important;
+  border-radius:10px !important; padding:10px 12px !important; font-size:13px !important; margin-bottom:13px !important; }
+#loginForms input[type=password], #loginForms input[type=text]{
+  width:100% !important; box-sizing:border-box !important; height:46px !important; padding:0 14px !important;
+  border:1px solid #d6dee8 !important; border-radius:10px !important; background:#fff !important; font-size:15px !important;
+  color:#1e293b !important; outline:none !important; box-shadow:none !important; }
+#loginForms input[type=password]:focus{ border-color:#2563eb !important; box-shadow:0 0 0 3px rgba(37,99,235,.15) !important; }
+#loginForms .btn-1{ background:#2563eb !important; background-image:none !important; height:46px !important; width:100% !important;
+  border:0 !important; border-radius:10px !important; color:#fff !important; font-size:15px !important; font-weight:600 !important;
+  margin:0 !important; padding:0 !important; filter:none !important; cursor:pointer;
+  box-shadow:0 6px 16px rgba(37,99,235,.28) !important; }
+#loginForms .btn-1:hover{ background:#1d4ed8 !important; }
+#loginForms #loadingImg{ display:block; margin:18px auto; }
+
+/* ---------- ?????? span3/span9 ??????? ---------- */
+#mainContainer .row-fluid.floatleft{ display:flex; gap:16px; align-items:flex-start; }
+#mainContainer .row-fluid.floatleft > [class*="span"]{ float:none !important; }
+.row-fluid [class*="span"]{ min-height:0 !important; line-height:normal !important; }
+#div-connection{ background:#fff !important; border:1px solid #e6ecf4 !important; border-radius:14px !important;
+  box-shadow:0 2px 12px rgba(15,23,42,.06) !important; padding:18px !important; width:300px !important; flex:0 0 300px; }
+#div-connection .table{ border:0 !important; background:transparent !important; }
+#div-connection .row-fluid{ display:flex; justify-content:space-between; align-items:center; padding:6px 0;
+  border-bottom:1px dashed #eef2f7; }
+#div-connection .row-fluid:last-child{ border-bottom:0; }
+#div-connection label{ margin:0 !important; font-size:13px; color:#64748b; }
+#imgState{ max-height:110px; }
+#tdCurrentFlux,#tdConnectedTime,#tdUpSpeed,#tdDownSpeed,.btn_connect{ font-weight:600; color:#0f172a; }
+#mainContainer .btn_connect{ background:#2563eb !important; background-image:none !important; border:0 !important;
+  color:#fff !important; border-radius:10px !important; height:42px !important; width:100% !important; font-size:15px !important; }
+#mainContainer .btn_connect.disabled,#mainContainer .btn_connect[disabled]{ background:#c7d2e0 !important; }
+#qrcode_ssid1{ border-radius:10px; }
+
+#divStation{ background:#fff !important; border:1px solid #e6ecf4 !important; border-radius:14px !important;
+  box-shadow:0 2px 12px rgba(15,23,42,.06) !important; padding:18px !important; flex:1 1 auto; width:auto !important; }
+#divStation .form-title{ font-size:15px !important; font-weight:600 !important; color:#1e293b !important;
+  border-bottom:1px solid #eef2f7 !important; padding-bottom:10px !important; margin-bottom:12px !important; }
+#divStation .ko-grid{ width:100% !important; border-collapse:collapse !important; font-size:13px; }
+#divStation .ko-grid th{ text-align:left !important; color:#64748b !important; font-weight:500 !important;
+  background:#fafcff !important; padding:8px 10px !important; border-bottom:1px solid #eef2f7 !important; }
+#divStation .ko-grid td{ padding:9px 10px !important; border-bottom:1px solid #f2f6fb !important; color:#334155 !important; }
+#divStation .ko-grid tr:hover td{ background:#f7faff !important; }
+#divStation .btn-1{ background:#eef2f7 !important; background-image:none !important; color:#2563eb !important;
+  border-radius:7px !important; padding:4px 12px !important; font-size:12px !important; margin:0 !important; }
+#divStation .form-note{ border-top:1px solid #eef2f7; margin-top:12px; padding-top:8px; }
+#div-homeimg{ background:#fff; border-radius:14px; padding:16px; box-shadow:0 2px 12px rgba(15,23,42,.06); }
+
+/* ---------- ??/?? ---------- */
+#nav ul li a{ border-radius:8px !important; }
+#nav ul li a:hover{ background:#e8f0fe !important; }
+
+/* ---------- ??? ---------- */
+@media (max-width:820px){
+  #loginForms .lg-split{ flex-direction:column; border-radius:14px; }
+  #loginForms .lg-hero{ flex:0 0 180px; min-height:180px; max-height:180px; }
+  #loginForms .lg-hero-text{ left:18px; bottom:16px; }
+  #loginForms .lg-hero-title{ font-size:22px; }
+  #loginForms .lg-panel{ padding:24px 18px 30px; }
+  #mainContainer .row-fluid.floatleft{ flex-direction:column; }
+  #div-connection{ width:auto !important; flex:1 1 auto; }
+  #divStation{ width:auto !important; }
+}
+
+/* ---------- ??1???????????ZTE ? logo ???---------- */
+#topStatus{ background:#fff !important; border-radius:0 !important; border-bottom:1px solid #e6ecf4 !important;
+  box-shadow:0 1px 8px rgba(15,23,42,.05) !important; padding:0 18px !important; }
+#topStatus a,#topStatus span,#topStatus .statusItem{ color:#23324a !important; }
+#langLogoBar.langborder{ height:56px !important; line-height:56px !important; }
+#langLogoBar .span4{ line-height:56px !important; }
+#langLogoBar img{ max-height:30px; vertical-align:middle; }
+#statusBar .statusItem{ display:inline-flex !important; align-items:center !important; height:56px !important; padding:0 7px !important; }
+#statusBar .statusItem i{ display:inline-block; width:20px; height:20px; }
+
+/* ---------- ??2???????? ---------- */
+#loginForms .lg-split{ margin:18px 0 26px !important; }
+#loginForms .lg-hero{ min-height:280px !important; max-height:340px !important; }
+#loginForms .lg-panel{ padding:26px 24px !important; }
+#loginForms .lg-hero-text{ left:30px !important; bottom:24px !important; }
+#loginForms .lg-hero-title{ font-size:26px !important; }
+@media (max-width:820px){
+  #loginForms .lg-hero{ flex:0 0 150px !important; min-height:150px !important; max-height:150px !important; }
+  #loginForms .lg-panel{ padding:22px 18px 26px !important; }
+}
+
+/* ---------- ??3????????? + ???? ---------- */
+#loginForms .lg-split{ min-height:420px !important; align-items:stretch !important; }
+#loginForms .lg-hero{ flex:1 1 52% !important; min-height:0 !important; max-height:none !important;
+  align-self:stretch !important; height:auto !important; overflow:hidden !important; }
+#loginForms .lg-hero-img{ position:absolute !important; inset:0 !important; width:100% !important;
+  height:100% !important; object-fit:cover !important; object-position:center !important; display:block !important; }
+#loginForms .lg-panel{ align-self:stretch !important; }
+@media (max-width:820px){
+  #loginForms .lg-split{ min-height:0 !important; }
+  #loginForms .lg-hero{ flex:0 0 170px !important; height:170px !important; max-height:170px !important; }
+}
+
+/* ---------- fix4: split login card (equal height, longer hero) ---------- */
+#loginForms{ width:100% !important; max-width:1040px !important; margin:24px auto 34px !important; padding:0 !important; }
+#loginForms .lg-split{
+  display:flex !important; flex-direction:row !important; align-items:stretch !important;
+  width:100% !important; height:520px !important; min-height:0 !important; max-height:520px !important;
+  border-radius:20px !important; overflow:hidden !important; background:#fff !important;
+  box-shadow:0 20px 50px rgba(15,23,42,.16) !important; }
+#loginForms .lg-hero{
+  position:relative !important; flex:1 1 auto !important; width:auto !important; max-width:none !important;
+  height:100% !important; min-height:0 !important; max-height:none !important;
+  align-self:stretch !important; overflow:hidden !important; background:#0f1b3d !important; }
+#loginForms .lg-hero-img{
+  position:absolute !important; left:0 !important; top:0 !important; right:auto !important; bottom:auto !important;
+  width:100% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  object-fit:cover !important; object-position:center !important; display:block !important; }
+#loginForms .lg-hero-veil{ position:absolute !important; left:0 !important; top:0 !important; right:0 !important; bottom:0 !important; }
+#loginForms .lg-panel{
+  flex:0 0 404px !important; width:404px !important; height:100% !important; max-height:none !important;
+  align-self:stretch !important; box-sizing:border-box !important; background:#fff !important;
+  padding:0 44px !important; }
+#loginForms .lg-panel-inner{ width:100% !important; max-width:340px !important; }
+@media (max-width:820px){
+  #loginForms{ max-width:100% !important; margin:14px 0 22px !important; }
+  #loginForms .lg-split{ flex-direction:column !important; height:auto !important; max-height:none !important; border-radius:16px !important; }
+  #loginForms .lg-hero{ flex:0 0 240px !important; width:100% !important; height:240px !important; max-height:240px !important; min-height:0 !important; }
+  #loginForms .lg-hero-text{ left:20px !important; bottom:16px !important; }
+  #loginForms .lg-hero-title{ font-size:22px !important; }
+  #loginForms .lg-panel{ flex:0 0 auto !important; width:100% !important; height:auto !important; padding:26px 22px 32px !important; }
+}
+
+/* ---------- fix5: narrow-viewport shell so the login card fits phones ---------- */
+@media (max-width:820px){
+  html body{ width:auto !important; min-width:0 !important; max-width:100% !important; padding:0 !important; margin:0 !important; overflow-x:hidden !important; }
+  #mainBody-fluid, #mainContainer, .row-fluid, #container{ width:auto !important; min-width:0 !important; max-width:100% !important; }
+  #container.fixContainerWidth{ width:auto !important; }
+  #mainContainer > [class*="span"], #mainContainer .row-fluid > [class*="span"]{ float:none !important; width:auto !important; margin-left:0 !important; }
+  #mainContainer{ padding:14px 0 22px !important; }
+  #loginForms{ width:auto !important; max-width:100% !important; margin:12px 10px 22px !important; }
+  #loginForms .lg-split{ width:100% !important; }
+  #loginForms .lg-panel{ padding:24px 20px 30px !important; }
+  #loginForms .lg-panel-inner{ max-width:100% !important; }
+}
+
+/* ---------- 登录页微调：标题居中 + 密码框占位文字 ---------- */
+#loginForms .lg-title{ text-align:center !important; }
+#loginForms .lg-input::placeholder{ color:#94a3b8 !important; opacity:1 !important; }
+#loginForms .lg-input::-webkit-input-placeholder{ color:#94a3b8 !important; opacity:1 !important; }

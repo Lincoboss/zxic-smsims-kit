@@ -1,0 +1,14 @@
+/bin/goahead	c0f0fa9fba20b54c81fe336571b952b9	216292
+/sbin/atweb	a269ba027789c27e09d25275e3d18444	31286
+/sbin/internet.sh	6a6e10d90586852ec9e2a02717f8e87f	3480
+/sbin/rm_dev.sh	1f2045f40f186a87d1e319620a05205e	1194
+/etc_ro/web/index.html	46157f556097a3626632cf48f2949772	8714
+/etc_ro/web/js/config/ufi/mf93d/menu.js	aa78ab20c7c390da28f07f34defced54	6566
+/etc_ro/web/at.html	5aaf91d81a982cb7c85940f3f7876ee8	17920
+/etc_ro/web/at_bridge.html	95dcd05f9200a920b4d084f2e6ec1e1b	2331
+/etc_ro/web/css/at.css	f976fc8dea8c9585a020908f57f5f516	12110
+/etc_ro/web/tmpl/at_console.html	19e7002bbdbbe3eca97ed5606b8c2550	13360
+/etc_ro/web/js/at_console.js	4cd81795346d301ad37f1d3eaa2f1f09	12090
+/etc_ro/web/js/ext/atbridge.js	a0c94addee4ca04f036cb822d7ba3eb9	4407
+/etc_ro/web/tmpl/sms/smsforward.html	23032799b25e27ae16c950d4cdee9f7e	2959
+/etc_ro/web/js/sms/smsforward.js	0ee0b0c962479964da137963c0a31a93	4807

@@ -1,0 +1,4 @@
+/bin/cwmpd
+/bin/zte_dm
+/bin/zte_log_agent
+/bin/ztedm_timer

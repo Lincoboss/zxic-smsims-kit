@@ -1,0 +1,21 @@
+<div id="sysstat_page" style="padding:4px 6px;">
+  <div style="font-size:15px;font-weight:600;color:#333;padding:8px 2px 12px;">设备状态</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+    <div style="flex:1 1 150px;min-width:150px;background:#f7f9fc;border:1px solid #e6ecf5;border-radius:8px;padding:12px 14px;">
+      <div style="font-size:12px;color:#8a94a6;">CPU 占用</div>
+      <div style="font-size:22px;font-weight:700;color:#2f6fd0;margin-top:4px;" id="ss_cpu">--</div>
+      <div style="height:6px;background:#e6ecf5;border-radius:3px;margin-top:8px;overflow:hidden;"><i id="ss_cpu_bar" style="display:block;height:100%;width:0;background:#4a90d9;"></i></div>
+    </div>
+    <div style="flex:1 1 150px;min-width:150px;background:#f7f9fc;border:1px solid #e6ecf5;border-radius:8px;padding:12px 14px;">
+      <div style="font-size:12px;color:#8a94a6;">运存占用</div>
+      <div style="font-size:22px;font-weight:700;color:#2f6fd0;margin-top:4px;" id="ss_mem">--</div>
+      <div style="height:6px;background:#e6ecf5;border-radius:3px;margin-top:8px;overflow:hidden;"><i id="ss_mem_bar" style="display:block;height:100%;width:0;background:#4a90d9;"></i></div>
+    </div>
+  </div>
+  <div style="margin-top:14px;background:#fff;border:1px solid #e6ecf5;border-radius:8px;overflow:hidden;">
+    <div style="display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #f0f3f8;"><span style="color:#666;">运行时间</span><b id="ss_up" style="color:#333;">--</b></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #f0f3f8;"><span style="color:#666;">系统负载</span><b id="ss_load" style="color:#333;">--</b></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #f0f3f8;"><span style="color:#666;">内存</span><b id="ss_meminfo" style="color:#333;">--</b></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 14px;"><span style="color:#666;">Swap</span><b id="ss_swap" style="color:#333;">--</b></div>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+<link rel="stylesheet" href="theme/advanced.css">
+<div id="innerContainer" class="u15-advanced"><div id="u15Bands">
+    <div class="row header-row"><div class="col-xs-1"><a href="#home"><img alt="返回首页" src="img/arrow-back.png"></a></div><div class="col-xs-11"><div class="form-title"><h1 data-trans="advanced_settings">高级设置</h1></div></div></div>
+    <div class="row"><div class="col-xs-2 advanced-nav"></div><div class="col-xs-10 advanced-content">
+        <div class="form-body">
+            <section class="advanced-section"><h3 class="form-title">频段设置 · 当前小区</h3>
+                <div class="advanced-info" data-bind="foreach: cellRows, attr: {'aria-busy': cellRefreshing() ? 'true' : 'false'}"><div><span data-bind="text: name"></span><strong data-bind="text: value"></strong></div></div>
+                <div class="advanced-info" data-bind="attr: {'aria-busy': cellRefreshing() ? 'true' : 'false'}"><div><span>小区锁定状态</span><strong id="cellLockState" data-bind="text: lockState"></strong></div><div><span>锁定目标</span><strong data-bind="text: lockTarget"></strong></div></div>
+                <div class="advanced-actions"><button id="lockCurrentCell" type="button" class="btn btn-primary" data-bind="click: lockCurrent, disable: cellBusy() || !cellReady()">锁定当前小区</button><button id="unlockCell" type="button" class="btn btn-default" data-bind="click: unlockCell, disable: cellBusy">解除小区锁定</button><button id="refreshCell" type="button" class="btn btn-default advanced-cell-refresh" data-bind="click: refreshCell, disable: cellBusy, text: cellRefreshing() ? '刷新中…' : '刷新小区信息'">刷新小区信息</button></div>
+                <div role="status" class="advanced-message" data-bind="visible: cellMessage, text: cellMessage, css: {'advanced-error': cellError}"></div>
+                <p class="advanced-note">小区信息每 3 秒自动刷新。也可输入指定 LTE 小区；锁定后该小区不可用时可能断网，可通过“解除小区锁定”恢复自动选择。</p>
+                <form data-bind="submit: lockManual"><div class="advanced-cell-inputs"><label for="cellArfcn">EARFCN / 频点<input id="cellArfcn" class="form-control" type="text" inputmode="numeric" maxlength="6" placeholder="0–262143" data-bind="value: arfcn, valueUpdate: 'input', disable: cellBusy"></label><label for="cellPci">PCI<input id="cellPci" class="form-control" type="text" inputmode="numeric" maxlength="3" placeholder="0–503" data-bind="value: pci, valueUpdate: 'input', disable: cellBusy"></label></div><div class="advanced-actions"><button id="lockManualCell" class="btn btn-primary" type="submit" data-bind="disable: cellBusy">锁定指定小区</button></div></form>
+            </section>
+            <section class="advanced-section"><h3 class="form-title">LTE 锁频</h3>
+                <div class="advanced-info"><div><span>当前连接频段</span><strong id="currentBand" data-bind="text: currentBand"></strong></div><div><span>当前允许频段</span><strong id="enabledBands" data-bind="text: enabledSummary"></strong></div></div>
+                <p class="advanced-note">选择允许使用的频段，支持多选。选项来自设备能力查询；至少保留一个频段。</p>
+                <div id="bandOptions" class="advanced-bands" data-bind="foreach: bandOptions"><label class="advanced-band" data-bind="css: {selected: $root.selectedBands.indexOf(value) >= 0}"><input type="checkbox" data-bind="value: value, checked: $root.selectedBands, disable: $root.bandBusy"><span data-bind="text: label"></span></label></div>
+                <div class="advanced-actions"><button id="saveBands" type="button" class="btn btn-primary" data-bind="click: saveBands, disable: bandBusy() || !bandReady()">应用锁频</button><button id="selectAllBands" type="button" class="btn btn-default" data-bind="click: selectAll, disable: bandBusy() || !bandReady() || !capabilityComplete()">选择全部</button><button id="selectNoneBands" type="button" class="btn btn-default" data-bind="click: selectNone, disable: bandBusy() || !bandReady()">全不选</button><button id="refreshBands" type="button" class="btn btn-default" data-bind="click: refreshBands, disable: bandBusy">重新查询</button></div>
+                <div id="bandMessage" role="status" class="advanced-message" data-bind="text: bandMessage, css: {'advanced-error': bandError}"></div>
+                <button type="button" class="btn btn-link" data-bind="click: toggleRaw, visible: rawBands">查看查询返回</button><pre class="advanced-raw" data-bind="visible: showRaw, text: rawBands"></pre>
+            </section>
+        </div>
+    </div></div>
+</div></div>

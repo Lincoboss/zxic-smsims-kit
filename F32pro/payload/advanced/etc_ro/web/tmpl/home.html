@@ -1,0 +1,93 @@
+<div class="hm-wrap">
+
+<form id="frmHome" class="hm-card hm-span6 hm-net-card">
+  <div class="hm-head">
+    <span class="hm-ico hm-ico-net"></span>
+    <h3 class="hm-title">网络连接</h3>
+    <span class="hm-tag hm-tag-na" id="hm_net_type">--</span>
+  </div>
+  <div class="hm-net-body">
+    <div class="hm-net-visual"><img id="imgState" class="hm-state-img" data-bind="attr:{src: imagePath}" alt=""/></div>
+    <div class="hm-net-side">
+      <div class="hm-stat2">
+        <div class="hm-stat"><i class="hm-i hm-i-up"></i><b data-bind="text: up_Speed">--</b><span>实时上行</span></div>
+        <div class="hm-stat"><i class="hm-i hm-i-down"></i><b data-bind="text: down_Speed">--</b><span>实时下行</span></div>
+      </div>
+      <div class="hm-kv"><span>在线时长</span><b data-bind="text: connected_Time">--</b></div>
+      <div class="hm-kv"><span>当前流量</span><b data-bind="text: current_Flux">--</b></div>
+      <input type="submit" class="hm-btn hm-btn-primary" data-bind='enable:canConnect(),css:{"disabled":!canConnect()},attr:{trans:transText}, value: connectStatusText,click: connectHandler'/>
+    </div>
+  </div>
+</form>
+
+<section class="hm-card hm-span6 hm-sim-card" id="hm_sim_card">
+  <div class="hm-head">
+    <span class="hm-ico hm-ico-sim"></span>
+    <h3 class="hm-title">SIM卡与网络</h3>
+    <span class="hm-chip hm-chip-na" id="hm_sim_state">--</span>
+  </div>
+  <div class="hm-sub" id="hm_oper">--</div>
+  <div class="hm-grid2">
+    <div class="hm-cell"><span class="hm-label">驻网频段</span><b class="hm-val" id="hm_band">--</b></div>
+    <div class="hm-cell"><span class="hm-label">QCI</span><b class="hm-val" id="hm_qci">--</b></div>
+    <div class="hm-cell"><span class="hm-label">CPU占用</span><b class="hm-val" id="hm_signal">--</b></div>
+    <div class="hm-cell"><span class="hm-label">运存占用</span><b class="hm-val" id="hm_sta">--</b></div>
+  </div>
+  <div class="hm-cap-row">
+    <div class="hm-cap"><span class="hm-label">下行签约速率</span><b id="hm_cap_dl">--</b></div>
+    <div class="hm-cap"><span class="hm-label">上行签约速率</span><b id="hm_cap_ul">--</b></div>
+  </div>
+  <div class="hm-hint" id="hm_sim_hint"></div>
+</section>
+
+<section class="hm-card hm-span6 hm-info-card" id="hm_info_card">
+  <div class="hm-head">
+    <span class="hm-ico hm-ico-info"></span>
+    <h3 class="hm-title">状态信息</h3>
+    <a href="javascript:void(0)" class="hm-more" id="hm_more">详细信息<i class="hm-arrow"></i></a>
+  </div>
+  <div class="hm-rows">
+    <div class="hm-row"><span class="hm-label">ICCID</span><b id="hm_iccid">--</b></div>
+    <div class="hm-row"><span class="hm-label">IMEI</span><b id="hm_imei">--</b></div>
+    <div class="hm-row"><span class="hm-label">IMSI</span><b id="hm_imsi">--</b></div>
+    <div class="hm-row"><span class="hm-label">信号强度</span><b id="hm_rsrp">--</b></div>
+    <div class="hm-row"><span class="hm-label">网络名称</span><b id="hm_ssid">--</b></div>
+  </div>
+  <div class="hm-more-box" id="hm_more_box">
+    <div class="hm-row"><span class="hm-label">设备型号</span><b id="hm_model">--</b></div>
+    <div class="hm-row"><span class="hm-label">软件版本</span><b id="hm_webver">--</b></div>
+    <div class="hm-row"><span class="hm-label">LAN MAC</span><b id="hm_mac">--</b></div>
+    <div class="hm-row"><span class="hm-label">WiFi MAC</span><b id="hm_wifimac">--</b></div>
+    <div class="hm-row"><span class="hm-label">WAN IP</span><b id="hm_wanip">--</b></div>
+    <div class="hm-row"><span class="hm-label">局域网 IP</span><b id="hm_lanip">--</b></div>
+  </div>
+  <div class="hm-qr" data-bind="visible: supportQrCode">
+    <img id="qrcode_ssid1" data-bind="attr: {src: qrcode_ssid1}" width="104" alt=""/>
+    <span class="hm-qr-tip">扫码连接 WiFi</span>
+  </div>
+</section>
+
+<section class="hm-card hm-span6 hm-sta-card" id="divStation" data-bind="visible: hasWifi">
+  <div class="hm-head">
+    <span class="hm-ico hm-ico-sta"></span>
+    <h3 class="hm-title">当前WiFi在线设备</h3>
+    <span class="hm-tag hm-tag-soft" id="hm_sta_count">0 台</span>
+  </div>
+  <div class="hm-table-wrap">
+    <table cellPadding="0" cellSpacing="0" id="tabStation" class="hm-table">
+      <thead><tr><th width="52">序号</th><th>主机名</th><th width="132">MAC地址</th><th width="64"></th></tr></thead>
+      <tbody data-bind="foreach:deviceInfo">
+        <tr>
+          <td data-bind="text:hostName==''?'&nbsp;':$index()+1"></td>
+          <td class="hm-td-name" data-bind="text:hostName"></td>
+          <td class="hm-td-mac" data-bind="text:macAddress"></td>
+          <td><input type="button" class="hm-mini" trans="block" onClick="addToBlackList($(this).attr('mac'),$(this).attr('ip'),$(this).attr('id'),$(this).attr('hostName'))" data-bind="enable:enabled,attr:{hostName:hostName,mac:macAddress,ip:ipAddress,id:'block'+$index(),hostName:hostName}"/></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="hm-hint" id="hm_sta_hint"></div>
+</section>
+
+<div class="hm-card hm-span12 hm-empty" id="div-homeimg" data-bind="visible: !hasWifi()"><img src="./img/home.png" alt=""></div>
+</div>

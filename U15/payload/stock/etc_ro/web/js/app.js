@@ -1,0 +1,1 @@
+define(["config/menu","language","logout","status/statusBar","router","login"],function(i,n,t,u,o,e){return{init:function(){i.init(),n.init(),o.init(),t.init(),u.init()}}});

@@ -1,0 +1,144 @@
+<div class="at-page" id="at_console_page">
+  <div class="at-bar">
+    <span class="at-dot" id="atc_dot"></span>
+    <span id="atc_state">AT 通道连接中…</span>
+    <span class="spacer"></span>
+    <a href="javascript:void(0)" id="atc_retry">重试连接</a>
+    <a href="javascript:void(0)" id="atc_open">打开独立页面</a>
+  </div>
+
+  <div class="tab-container" id="atc_tabs">
+    <div class="tab active" data-tab="at-tab">AT 命令</div>
+    <div class="tab" data-tab="band-tab">锁频段</div>
+    <div class="tab" data-tab="cell-tab">锁小区</div>
+    <div class="tab" data-tab="imei-tab">修改IMEI</div>
+    <div class="tab" data-tab="debug-tab">调试模式</div>
+    <div class="tab" data-tab="help-tab">工具说明</div>
+  </div>
+
+  <div id="at-tab" class="tab-content active">
+    <div class="form-body">
+      <div class="form-title">AT 终端</div>
+      <div class="content">
+        <div class="at-desc">
+          通过设备的 AT 通道（端口 9090）直接与模块通信。<b>点击下方常用命令会自动填入并立即执行</b>，也可以手动输入后按回车或点「执行」。部分参数修改后需重启设备才生效，请谨慎操作。
+        </div>
+        <div class="at-command-container">
+          <div class="at-input-group">
+            <input id="at_cmd" type="text" placeholder="输入AT命令，例如: AT+CSQ" autocomplete="off"/>
+            <input type="button" class="btn-1" value="执行" id="btn_at_run"/>
+          </div>
+          <div class="at-result-wrap">
+            <textarea id="at_result" rows="8" readonly placeholder="命令执行结果将显示在这里..."></textarea>
+            <button type="button" id="clear-result" class="clear-btn" title="清空结果">清空</button>
+          </div>
+          <div class="command-examples">
+            <h3>常用命令（点击即执行）</h3>
+            <div class="at-cmd-grid">
+              <button type="button" class="at-cmd" data-cmd="AT+CSQ"><span class="at-cmd-name">信号</span><span class="at-cmd-text">AT+CSQ · 查询信号质量</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+ZLTELC?"><span class="at-cmd-name">小区</span><span class="at-cmd-text">AT+ZLTELC? · 查询锁小区状态</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+ZBAND?"><span class="at-cmd-name">频段</span><span class="at-cmd-text">AT+ZBAND? · 查询驻留频段</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+ZLTEBAND?"><span class="at-cmd-name">锁频段</span><span class="at-cmd-text">AT+ZLTEBAND? · 查询已锁定频段</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+COPS?"><span class="at-cmd-name">运营商</span><span class="at-cmd-text">AT+COPS? · 查询当前运营商</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CREG?"><span class="at-cmd-name">注册</span><span class="at-cmd-text">AT+CREG? · 查询网络注册状态</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGREG?"><span class="at-cmd-name">附着</span><span class="at-cmd-text">AT+CGREG? · 查询数据附着状态</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGSN"><span class="at-cmd-name">串号</span><span class="at-cmd-text">AT+CGSN · 查询 IMEI</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGMM"><span class="at-cmd-name">型号</span><span class="at-cmd-text">AT+CGMM · 查询模块型号</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGMR"><span class="at-cmd-name">固件</span><span class="at-cmd-text">AT+CGMR · 查询固件版本</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CIMI"><span class="at-cmd-name">IMSI</span><span class="at-cmd-text">AT+CIMI · 查询 SIM 卡 IMSI</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CNUM"><span class="at-cmd-name">本机号</span><span class="at-cmd-text">AT+CNUM · 查询本机号码</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGEQOSRDP=1"><span class="at-cmd-name">卡速率</span><span class="at-cmd-text">AT+CGEQOSRDP=1 · 查询签约速率</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CPMS?"><span class="at-cmd-name">短信</span><span class="at-cmd-text">AT+CPMS? · 查询短信存储</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGDCONT?"><span class="at-cmd-name">APN</span><span class="at-cmd-text">AT+CGDCONT? · 查询 APN 配置</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CPIN?"><span class="at-cmd-name">卡状态</span><span class="at-cmd-text">AT+CPIN? · 查询 SIM 卡状态</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="band-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">锁频段设置</div>
+      <div class="content">
+        <div class="row-fluid"><label class="span4">当前驻留频段</label><label class="span8" id="current_reside_band">--</label></div>
+        <div class="row-fluid"><label class="span4">当前锁定频段</label><label class="span8" id="current_lock_band">--</label></div>
+        <div class="row-fluid"><label class="span4">选择频段</label><div class="span8" id="band_selection"><div class="loading">加载频段信息...</div></div></div>
+        <div class="form-buttons"><input type="button" class="btn-1" value="锁定选择" id="btn_lock_bands"/></div>
+        <div><label class="colorHint">锁定后稍等即可生效；不勾选任何频段表示不锁定。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cell-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">锁小区设置</div>
+      <div class="content">
+        <div class="row-fluid" style="display:flex;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">当前驻留频点:</label><label class="span8" id="current_arfcn">--</label></div>
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">当前驻留小区:</label><label class="span8" id="current_pci">--</label></div>
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">当前驻留频段:</label><label class="span8" id="current_band">--</label></div>
+        </div>
+        <div class="row-fluid" style="display:flex;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">已锁定频点:</label><label class="span8" id="locked_arfcn">--</label></div>
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">已锁定小区:</label><label class="span8" id="locked_pci">--</label></div>
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">小区锁定状态:</label><label class="span8" id="cell_lock_state">--</label></div>
+        </div>
+        <div class="row-fluid" style="display:flex;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">锁定频点:</label><div class="span8"><input id="lock_arfcn" type="text" placeholder="输入要锁定的频点" style="width:80%;"/></div></div>
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">锁定小区:</label><div class="span8"><input id="lock_pci" type="text" placeholder="输入要锁定的小区ID" style="width:80%;"/></div></div>
+          <div style="flex:1;min-width:200px;margin-bottom:10px;"><label class="span4">是否锁定小区:</label><div class="span8"><select id="lock_enable" style="width:80%;"><option value="1">锁定</option><option value="0">解锁</option></select></div></div>
+        </div>
+        <div class="form-buttons"><input type="button" class="btn-1" value="提交" id="btn_set_cell"/></div>
+        <div><label class="colorHint">锁定后稍等即可生效。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="imei-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">修改 IMEI</div>
+      <div class="content">
+        <div class="row-fluid"><label class="span4">当前IMEI</label><label class="span8" id="current_imei">--</label></div>
+        <div class="row-fluid"><label class="span4">新IMEI</label>
+          <div class="span8"><div class="imei-input-group">
+            <input id="imei" type="text" maxlength="15" placeholder="请输入15位IMEI号码"/>
+            <input type="button" class="btn-1" value="修改" id="btn_change_imei"/>
+          </div></div>
+        </div>
+        <div><label class="colorHint">修改 IMEI 后需要重启设备才能生效。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="debug-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">调试模式设置</div>
+      <div class="content">
+        <div class="row-fluid"><div class="span4">当前状态</div><div class="span8 debug-status status-off" id="debug_status">--</div></div>
+        <div class="row-fluid"><div class="span8 btn-group">
+          <input type="button" class="btn-1 btn-success" value="开启调试模式" id="btn_debug_on"/>
+          <input type="button" class="btn-1 btn-danger" value="关闭调试模式" id="btn_debug_off"/>
+        </div></div>
+        <div><label class="colorHint">调试模式可用于高级诊断和故障排除；切换后设备会重新启动。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="help-tab" class="tab-content">
+    <div class="form-body">
+      <div class="content">
+        <div class="help-section">
+          <h3>使用说明</h3>
+          <ol>
+            <li>本页通过设备的 AT 通道（端口 9090）直接与模块通信，无需跳转。</li>
+            <li>部分参数修改后需重启设备才能生效。</li>
+            <li>修改设备参数可能导致失去保修，请谨慎操作。</li>
+            <li>如果上方显示"AT 通道未连接"，可点击「重试连接」或「打开独立页面」。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,1 @@
+define(["knockoutbase"],function(o){return o.bindingHandlers.slide={update:function(n,e){var e=o.utils.unwrapObservable(e()),i=!("none"==n.style.display);e&&!i?$(n).slideDown():!e&&i&&$(n).slideUp()}},window.ko=o,require(["lib/knockout/knockout.simpleGrid"]),o});

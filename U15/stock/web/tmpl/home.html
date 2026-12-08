@@ -1,0 +1,126 @@
+<div class="row margin-top-20"><div class="type_items"><ul><li data-bind="visible: hasSystermStatue"><a href="#device_info" class="c0EC6DC" data-trans="device_info"></a></li><li data-bind="visible: hasNetworkSettings"><a href="#network_settings" class="c0EC6DC" data-trans="network_settings"></a></li><li data-bind="visible: hasParentalControl"><a href="#parental_control" class="c0EC6DC" data-trans="parental_control"></a></li><li data-bind="visible: network_display"><a href="#dial_setting" class="cF53A58" data-trans="my_router"></a></li><li data-bind="visible: hasSms"><a href="#sms" class="cF53A58" data-trans="sms"></a></li><li data-bind="visible: hasPhonebook"><a href="#phonebook" class="c00AEFF" data-trans="phonebook"></a></li><li data-bind="visible: hasUpgrade"><a href="#ota_update" class="c00AEFF" data-trans="upgrade"></a></li><li data-bind="visible: hasUpgrade1"><a href="#autoUpgrade" class="c00AEFF" data-trans="upgrade"></a></li><li data-bind="visible: isSupportSD"><a href="#sdcard" class="c2175FF" data-trans="sd"></a></li><li><a data-bind="attr: {href: notDataCard&&sleepmode_display? '#sleep_mode' : '#router_setting'}" class="cFFCE2B" data-trans="advanced_settings"></a></li><li data-bind="visible: hasWifi"><a href="#quick_setting" class="cFFCE2B" data-trans="quick_setting"></a></li><li data-bind="style: {display: dtu_need_display()==='yes'? 'block': 'none'}"><a href="#dtu_setting" class="cFFCE2B" data-trans="dtu_setting"></a></li></ul></div></div><div class="row margin-top-20" id="home_image"><div class="row"><div style="position:relative"><div class="internet_status_container"><div data-bind=" css: {'item_icon_connect': cStatus()== 1, 'item_icon_disconnect': cStatus() != 1}"></div><h3 class="home_h3" data-trans="net_surfing"></h3><div class="net_surfing_list"><ul><li><a href="javascript: void(0)" id="h_connect_btn" data-bind="visible: canConnect() && isShowHomeConnect(), click: connectHandler , css: {'h_connect_on': cStatus()== 1, 'h_connect_off': cStatus() != 1}" style="display:none"></a></li><li><i class="up"></i><span data-bind="text: up_Speed"></span></li><li><i class="down"></i><span data-bind="text: down_Speed"></span></li><li><span data-bind="text: connected_Time"></span></li></ul></div></div><div class="network_control_container"><div class="item_icon"></div><h3 class="home_h3" data-trans="my_router"></h3><div class="my_router_list"><ul><li><a href="javascript:void(0)" data-bind="click: showNetworkSettingsWindow" data-trans="settings_internet"></a></li><li><div id="h_ssid"></div></li><li data-bind="visible: notDataCard && hasWifi"><a href="#wifi_main" data-trans="settings_wireless"></a></li></ul></div></div><div class="connected_devices_container" data-bind="visible: notDataCard"><div onclick='window.location.hash="#station_info"' data-bind="visible:hasWifi" class="item_icon"></div><h3 onclick='window.location.hash="#station_info"' data-bind="visible:hasWifi" class="home_h3" data-trans="station_info"></h3><div onclick='window.location.hash="#station_info"' style="text-align:center;display:inline" data-bind="visible:hasWifi" class="margin-top-20"><div id="h_wire_device" data-bind="visible: hasRj45 && isCPE"><span data-bind="text: wireDeviceNum" style="font-size:70px"><em></em></span><sub style="font-size:16px" data-trans="device_unit"></sub> <span data-trans="cable" style="font-size:15px;text-align:center;display:block"></span></div><div id="h_wireless_device" data-bind="visible:hasWifi"><span data-bind="text: wireless_usb_DeviceNum" style="font-size:70px"></span> <sub style="font-size:16px" data-trans="device_unit"></sub> <span data-trans="wireless" style="font-size:15px;text-align:center;display:block" data-bind="attr:{'data-trans': supportAuthentication()? 'auth_online':''},style:{'font-size': supportAuthentication()? '18px':'15px'}"></span></div></div><a onclick='window.location.hash="#station_info"' href="#station_info" id="h_attached_device_link"></a></div></div></div></div><div class="row margin-top-20 label-font-normal margin-bottom-20"><div style="padding-bottom:290px" class="text-center traffic_control_container" data-bind="visible: showTraffic() && disable_traffic_manager"><h4 data-trans="traffic_data_plan" style="font-size:14px;text-align:right;padding-right:15px"></h4><div style="display:inline-block"><div id="traffic_graphic" style="width:200px;height:165px;visibility:visible"></div></div><div style="text-align:left;padding-left:20px;font-size:18px"><span class="color_block" style="background-color:#8cc916"></span> <span class="color_block_desc" data-trans="traffic_used"></span> <span class="color_block_desc">:</span> <span class="color_block_desc" data-bind="text: trafficUsed"></span></div><div class="statistics_list" style="margin-top:-10px;font-size:15px"><ul><li><a href="#traffic_alert"><div data-bind="visible: trafficAlertEnable"><span class="line-height-20" style="font-size:15px" data-bind="text: trafficLimited"></span> <span class="line-height-20" style="font-size:15px" data-trans="traffic_limit_data"></span></div><div data-bind="visible: trafficAlertEnable() == false"><div class="line-height-20" style="font-size:15px" data-trans="traffic_not_set_limited"></div></div></a></li></ul></div></div><div class="device_info_container" style="position:relative;padding-bottom:290px" data-bind="css:{'device_info_container_hastraffic':showTraffic(),'device_info_container_hastraffic2':showTraffic()&&!disable_traffic_manager, 'device_info_container_notraffic':!showTraffic()},
+         style: { width: disable_traffic_manager? '580px': '880px'}"><h4 data-trans="device_info" style="font-size:14px;text-align:left;padding-left:15px;color:#fff"></h4><div style="color:#fff;position:relative;height:210px;font-size:18px;line-height:1em;padding:0 0 0 15px"><div class="row" data-bind="visible:display_model"><label class="col-xs-5" data-trans="terminal_type"></label> <label class="col-xs-7" data-bind="text: product_model_prefix"></label></div><div class="row"><label class="col-xs-5" data-trans="sim_serial_number"></label> <label class="col-xs-7" data-bind="text: simSerialNumber"></label></div><div class="row"><label class="col-xs-5" data-trans="imei"></label> <label class="col-xs-7" data-bind="text: imei"></label></div><div class="row"><label class="col-xs-5" data-trans="imsi"></label> <label class="col-xs-7" data-bind="text: imsi"></label></div><div class="row" data-bind="visible:hide_band() !='1' "><label class="col-xs-5" data-trans="bandinfo"></label> <label class="col-xs-7" data-bind="text: CurrentBand"></label></div><div class="row" data-bind="visible:hide_wfrcn_pci() !='1' "><label class="col-xs-5" data-trans="wfrcn_pci"></label> <label class="col-xs-7" data-bind="text: wfrcn_pci "></label></div><div class="row"><label class="col-xs-5" data-trans="signal_strength_label"></label> <label class="col-xs-7" id="fresh_signal_strength"></label></div><div class="row" data-bind="visible: hasWifi && showMultiSsid()"><label class="col-xs-5" data-trans="network_name_ssid1"></label> <label class="col-xs-7" data-bind="text: ssid" style="word-wrap:break-word"></label></div><div class="row" data-bind="visible: hasWifi && !showMultiSsid()"><label class="col-xs-5" data-trans="network_name"></label> <label class="col-xs-7" data-bind="text: ssid" style="word-wrap:break-word"></label></div><div class="row" data-bind="visible: hide_wifi_password()"><label class="col-xs-5" data-trans="WiFiPassword"></label> <label class="col-xs-7" style="width:200px;overflow:hidden;margin-right:50px;text-overflow:ellipsis" data-bind="text: WiFiPassword"></label></div><div data-bind="visible: sleepmode_display" class="row"><label class="col-xs-5" data-trans="WiFiCoverageArea"></label> <label class="col-xs-7" id="id_WiFiCoverageArea"></label></div><div data-bind="visible: charge_mode_display" class="row"><label class="col-xs-5" data-trans="power_bank_mode"></label> <label class="col-xs-7" data-bind="text: Current_Status "></label></div></div><div class="text-center" id="h_qrcode" data-bind="visible: showQRCode" style="position:absolute;bottom:42px;right:12px"><img src="./img/blacktrans.png" width="111" id="qrcode_img" data-bind="attr: {src: qrcodeSrc}"></div><div style="text-align:right"><a href="javascript: void(0)" data-trans="detail_info" id="showDetailInfo"></a></div></div><div style="margin:0 auto;width:600px;padding-top:48px;text-align:center"><span data-trans="copyright" data-bind="visible:user_web_disp_privacy_statement()==0 || user_web_disp_privacy_statement()==1"></span> <span data-trans="copyright_zte" data-bind="visible:user_web_disp_privacy_statement()==2"></span> <span data-trans="copyright_shenqi" data-bind="visible:user_web_disp_privacy_statement()==3"></span> <a target="_blank" href="#ZTE_privacy_statement" data-bind="visible:user_web_disp_privacy_statement()==1">隐私声明 </a><a target="_blank" href="https://www.ztedevices.com/cn/Privacy-Policy/ZTESmartRouterPrivacyPolicy" data-bind="visible:user_web_disp_privacy_statement()==2">隐私声明 </a><a target="_blank" href="https://www.ztedevices.com/cn/Privacy-Policy/ZTESmartRouterPrivacyPolicy" data-bind="visible:user_web_disp_privacy_statement()==3">隐私声明 </a><a data-bind="visible:user_web_disp_privacy_statement() && user_web_disp_opensource_statement()" href="">|</a> <a target="_blank" href="https://opensource.ztedevices.com/" data-bind="visible:user_web_disp_opensource_statement()">开源声明</a></div></div><script type="text/x-jquery-tmpl" id="detailInfoTmpl"> <% if(display_model){ %> <div class="row">
+        <label class="col-xs-6" data-trans="terminal_type" class="col-xs-6"></label>
+        <label class="col-xs-6"><%= product_model_prefix %></label>
+    </div> <% } %> <div class="row">
+    <label class="col-xs-6" data-trans="sim_serial_number" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= simSerialNumber %></label>
+</div>
+<div class="row">
+    <label data-trans="imei" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= imei %></label>
+</div>
+<div class="row">
+    <label data-trans="imsi" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= imsi %></label>
+</div>
+<!--<div class="row">-->
+<!--    <label data-trans="signal_strength_label" class="col-xs-6"></label>-->
+<!--    <label class="col-xs-6" id="popoverSignalTxt"><%= signal %></label>-->
+<!--</div>--> <% if(hide_sim_iccid){ %> <div class="row">
+            <label data-trans="sim_ICCID" class="col-xs-6"></label>
+            <label class="col-xs-6"><%= sim_ICCID %></label>
+        </div> <% } %> <% if(hasWifi){ %> <div class="row">
+    <label data-trans="<%= showMultiSsid ? 'network_name_ssid1': 'network_name' %>" class="col-xs-6"></label>
+    <label style="word-wrap: break-word; word-break: break-all;" class="col-xs-6"><%= ssid %></label>
+</div>
+<div class="row">
+    <label data-trans="WiFiPassword" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= WiFiPassword %></label>
+</div> <% if(showMultiSsid){ %> <div class="row">
+            <label data-trans="network_name_ssid2" class="col-xs-6"></label>
+            <label style="word-wrap: break-word; word-break: break-all;" class="col-xs-6"><%= m_ssid %></label>
+        </div>
+        <div class="row">
+            <label data-trans="max_access_num_ssid2" class="col-xs-6"></label>
+            <label class="col-xs-6"><%= m_max_access_num %></label>
+        </div> <% } %> <% if(sleepmode_display){ %> <div class="row">
+    <label data-trans="wifi_range" class="col-xs-6"></label>
+    <label data-trans="<%= wifi_long_mode %>" class="col-xs-6"></label>
+</div> <% } %> <% if(charge_mode_display){ %> <div class="row">
+    <label data-trans="power_bank_mode" class="col-xs-6"></label>
+    <label data-trans="<%= Current_Status %>" class="col-xs-6"></label>
+</div> <% } %> <div class="row">
+    <label data-trans="<%= showMultiSsid ? 'max_access_num_ssid1': 'max_access_num' %>" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= max_access_num %></label>
+</div> <% } %> <% if(hasWifi){ %> <div class="row">
+    <label data-trans="WLAN_MAC" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= WLAN_MAC %></label>
+</div> <% } %> <div class="row">
+    <label data-trans="WLAN_IPAddress" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= WLAN_IPAddress %></label>
+</div>
+<div class="row">
+    <label data-trans="LAN_IPAddress" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= LAN_IPAddress %></label>
+</div>
+<!--<div class="row">-->
+<!--    <label data-trans="lan_domain" class="col-xs-6"></label>-->
+<!--    <label class="col-xs-6"><%= lanDomain %></label>-->
+<!--</div>-->
+<!--<div class="row">-->
+<!--    <label data-trans="ip_address" class="col-xs-6"></label>-->
+<!--    <label class="col-xs-6"><%= ipAddress %></label>-->
+<!--</div>-->
+<!--<% if(showMacAddress){ %>-->
+<!--<div class="row">-->
+<!--    <label data-trans="mac_address" class="col-xs-6"></label>-->
+<!--    <label class="col-xs-6"><%= WLAN_MAC %></label>-->
+<!--</div>-->
+<!--<% } %>-->
+<div class="row">
+   <label data-trans="ipv6_wan_ip_address" class="col-xs-6"></label>
+   <label class="col-xs-6"><%= ipv6WanIpAddress %></label>
+</div>
+<div class="row">
+    <label data-trans="frequencyBand" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= frequencyBand %></label>
+</div>
+<div class="row">
+    <label data-trans="frequencyPoint" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= frequencyPoint %></label>
+</div>
+<div class="row">
+    <label data-trans="PCI" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= PCI %></label>
+</div> <% if(cellid_hide){ %> <div class="row">
+        <label data-trans="Cell_ID" class="col-xs-6"></label>
+        <label class="col-xs-6"><%= Cell_ID %></label>
+    </div> <% } %> <div class="row">
+    <label data-trans="CQI" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= CQI %></label>
+</div>
+<div class="row">
+    <label data-trans="RSRQ" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= RSRQ %></label>
+</div>
+<div class="row">
+    <label data-trans="RSRP" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= RSRP %></label>
+</div>
+<div class="row">
+    <label data-trans="RSSI" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= RSSI %></label>
+</div>
+<div class="row">
+    <label data-trans="SNR" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= SNR %></label>
+</div> <% if(sn_display){ %> <div class="row">
+        <label data-trans="SN" class="col-xs-6"></label>
+        <label class="col-xs-6"><%= sn %></label>
+    </div> <% } %> <div class="row">
+    <label data-trans="eNodeB_ID" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= eNodeB_ID %></label>
+</div>
+<div class="row">
+    <label data-trans="software_version" class="col-xs-6"></label>
+    <label class="col-xs-6 lineFeed"><%= sw_version %></label>
+</div>
+<div class="row">
+    <label data-trans="hardware_version" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= hw_version %></label>
+</div>
+<div class="row">
+    <label data-trans="WebUIVersion" class="col-xs-6"></label>
+    <label class="col-xs-6"><%= web_version %></label>
+</div></script>
