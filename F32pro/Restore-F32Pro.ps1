@@ -73,6 +73,7 @@ Stage "[1/8] 本地基线自检"
 if (-not (Test-Path $WebDir)) { Log "缺少 stock\web，包不完整，中止" "Red"; exit 1 }
 foreach ($k in $files.Keys) {
   if (-not (Test-Path $files[$k])) { Log ("缺少基线文件：" + $files[$k]) "Red"; exit 1 }
+  if ((Get-Item $files[$k]).Length -lt 1) { Log ("基线文件为空（0 字节）：" + $files[$k]) "Red"; exit 1 }
 }
 $webCount = @(Get-ChildItem -Path $WebDir -Recurse -File).Count
 if ($webCount -lt 400) { Log ("stock\web 只有 {0} 个文件，包不完整，中止" -f $webCount) "Red"; exit 1 }
@@ -83,6 +84,7 @@ foreach ($k in $files.Keys) {
 }
 foreach ($r in @("index.html","version")) {
   $rp = Join-Path $WebDir $r
+  if ((Get-Item $rp).Length -lt 1) { Log ("基线 /etc_ro/web/{0} 为空（0 字节）" -f $r) "Red"; exit 1 }
   $want["/etc_ro/web/" + $r] = (Md5p $rp)
   Log ("  基线 /etc_ro/web/{0}  {1} 字节  {2}" -f $r, (Get-Item $rp).Length, $want["/etc_ro/web/" + $r])
 }
@@ -194,12 +196,18 @@ $map
 echo CORE_RESTORED
 # 保留去控：恢复原厂 /etc/rc 后补回去控持久 kill，避免恢复流程把去控配置清掉
 grep -q "decontrol-rc" /etc/rc || { echo "killall -9 zte_dm cwmpd ztedm_timer zte_log_agent zte_de ztede_timer zte_mqtt_sdk 2>/dev/null" >> /etc/rc; echo "# decontrol-rc" >> /etc/rc; }
+# 确保 /etc_ro/web 存在且是目录（可能被刷入脚本整目录删除，或残留为文件）
+if [ -e /etc_ro/web ] && [ ! -d /etc_ro/web ]; then rm -f /etc_ro/web; fi
+mkdir -p /etc_ro/web 2>/dev/null || { echo "WEB_MKDIR_FAILED"; exit 1; }
+[ -f /etc_ro/web_new/index.html ] || { echo "WEB_NEW_INVALID"; exit 1; }
 # 清空 web（保留 sysstat.json 挂载点）后换入原厂 web
 for f in /etc_ro/web/*; do
+  [ -e "`$f" ] || continue
   b=`$(basename "`$f")
   [ "`$b" = "sysstat.json" ] || rm -rf "`$f"
 done
 cp -a /etc_ro/web_new/. /etc_ro/web/
+[ -f /etc_ro/web/index.html ] || { echo "WEB_COPY_FAILED"; exit 1; }
 find /etc_ro/web -type d -exec chmod 755 {} \;
 find /etc_ro/web -type f -exec chmod 644 {} \;
 echo WEB_PERM_DONE
