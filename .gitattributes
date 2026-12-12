@@ -1,0 +1,3 @@
+# Windows 批处理必须使用 CRLF，否则 cmd 按 LF 解析会出现乱码和碎片命令
+*.bat text eol=crlf
+*.cmd text eol=crlf
