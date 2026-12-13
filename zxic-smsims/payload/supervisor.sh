@@ -51,11 +51,35 @@ file_pid_alive() {
 	pid_alive "$(cat "$1" 2>/dev/null | tr -d '\r\n ')"
 }
 
+# 是否配置了任何可用的推送目标（与 smswebhook 的 has_configured_target 判定一致）
+has_push_target() {
+	_hpt=0
+	if grep -q '^mail_enabled=1' "$CONF" 2>/dev/null &&
+		grep -q '^mail_host=.' "$CONF" 2>/dev/null &&
+		grep -q '^mail_from=.' "$CONF" 2>/dev/null &&
+		grep -q '^mail_to=.' "$CONF" 2>/dev/null; then
+		return 0
+	fi
+	while [ "$_hpt" -le 3 ]; do
+		if grep -q "^t${_hpt}_enabled=1" "$CONF" 2>/dev/null &&
+			grep -q "^t${_hpt}_webhook=." "$CONF" 2>/dev/null; then
+			return 0
+		fi
+		_hpt=$(expr "$_hpt" + 1)
+	done
+	return 1
+}
+
 # 短信转发已确定转发进度：首次安装时 smswebhook 会写回 baseline_done
 baseline_ready() {
-	[ -f "$CONF" ] || return 1
+	# 配置文件尚未生成说明还没有任何推送目标（smswebhook 只在首次检查后写回配置），
+	# 按“无目标”处理，否则首次安装会一直卡在等待基线
+	[ -f "$CONF" ] || return 0
 	grep -q '^baseline_done=1' "$CONF" 2>/dev/null && return 0
 	grep -q '^last_id=[1-9]' "$CONF" 2>/dev/null && return 0
+	# 未配置推送目标时 smswebhook 不抓取短信，也就不存在“新短信被基线跳过”的问题，
+	# 此时不必等待基线，否则首次安装（尚未配置邮箱/平台）会一直卡住不启动 IMS
+	has_push_target || return 0
 	return 1
 }
 

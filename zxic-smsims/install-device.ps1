@@ -251,7 +251,7 @@ Say ""
 
 Say "[配置] 安装选项"
 $curConf = AdbShell 'cat /mnt/userdata/smsims/smsims.conf 2>/dev/null' 10
-$curMode = 'full'; $curOps = 'telecom'; $curSqlite = 'static'
+$curMode = 'full'; $curOps = 'unicom,telecom,broadnet'; $curSqlite = 'system'
 if ($curConf -match '(?m)^mode=(full|ims|web)') { $curMode = $Matches[1] }
 if ($curConf -match '(?m)^operators=([a-z,]+)') { $curOps = $Matches[1] }
 if ($curConf -match '(?m)^sqlite=(static|bundle|system)') { $curSqlite = $Matches[1] }
@@ -698,9 +698,11 @@ if ($wantIms) {
 		$wantIms = $false; $imsSkip = $true; $imsSkipWhy = 'no-sim'
 	}
 }
-# 先等进程出现，最多 15 秒（刚装完可能还在启动，避免误判）
+# 先等进程出现，最多 40 秒（supervisor 需先拉起短信转发、确认基线后才启动 IMS，
+# 首次安装且尚未配置推送目标时这一步也要等满一轮循环，窗口太短会误判回滚）
+Say "  等待进程启动（最多 40 秒）..."
 $w1 = ''; $i1 = ''
-for ($i = 0; $i -lt 15; $i++) {
+for ($i = 0; $i -lt 40; $i++) {
 	$w1 = ''; $i1 = ''
 	if ($wantWeb) { $w1 = Get-DevPid $webPat }
 	if ($wantIms) { $i1 = Get-DevPid $imsPat }

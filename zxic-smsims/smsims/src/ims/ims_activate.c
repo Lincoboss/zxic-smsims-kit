@@ -66,9 +66,10 @@ int ims_activate_poll(int queue)
     if (length < 0) return errno == ENOMSG || errno == EINTR ? 0 : -1;
     /* The firmware sends event 5531 for ZPDPACT; IMS discovery confirms readiness. */
     if (length >= 28 && response.data[8] == 0x9b && response.data[9] == 0x15) return 2;
-    /* AT 回复事件：0x152f / 0x1531，U15 固件为 0x1530 */
+    /* AT 回复事件：0x152f / 0x1531，U15 固件为 0x1530，F32 Pro Single 为 0x1534 */
     if (length < 16 || (response.data[8] != 0x2f && response.data[8] != 0x30 &&
-                        response.data[8] != 0x31) || response.data[9] != 0x15) return 0;
+                        response.data[8] != 0x31 && response.data[8] != 0x34) ||
+        response.data[9] != 0x15) return 0;
     response.data[length] = 0;
     p = (const char *)response.data + 16;
     while (*p) {

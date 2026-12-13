@@ -5,6 +5,8 @@
 
 #include <stddef.h>
 
+#define AT_HTTP_TIMEOUT_MS 30000
+
 enum at_transport { AT_TRANSPORT_INTERNAL = 1, AT_TRANSPORT_WEB = 2 };
 
 struct at_http {
@@ -36,5 +38,10 @@ int at_http_command_alternate(struct at_http *client, const char *command,
 /* Send once on the selected AT interface. */
 int at_http_command_on(struct at_http *client, enum at_transport transport,
                        const char *command, char *result, size_t result_size);
+
+/* Same as above with an explicit wait for the reply. */
+int at_http_command_on_timeout(struct at_http *client, enum at_transport transport,
+                               const char *command, char *result, size_t result_size,
+                               int timeout_ms);
 
 #endif

@@ -58,13 +58,15 @@ static int send_all(int fd, const char *data, size_t n)
     return 0;
 }
 
-static int post(struct at_http *client, const char *body, char *response, size_t capacity)
+static int post(struct at_http *client, const char *body, char *response, size_t capacity,
+                int timeout_seconds)
 {
     struct sockaddr_in addr;
-    struct timeval timeout = {30, 0};
+    struct timeval timeout;
     char header[1024], *end, *cookie;
     size_t used = 0;
     int fd, header_size, status = -1;
+    timeout.tv_sec = timeout_seconds; timeout.tv_usec = 0;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET; addr.sin_port = htons(80);
     if (inet_pton(AF_INET, client->address, &addr.sin_addr) != 1) return -1;
@@ -177,11 +179,11 @@ static int ipc_available(void)
     return ipc_send_request != NULL;
 }
 
-static int ipc_command(const char *command, char *result, size_t size)
+static int ipc_command(const char *command, char *result, size_t size, int timeout_ms)
 {
     struct { long type; unsigned char data[4097]; } response;
     char request[1024];
-    int key, queue = -1, rc = -1, n, i;
+    int key, queue = -1, rc = -1, n, i, tries;
     n = snprintf(request, sizeof(request), "%s\r\n", command);
     if (!ipc_available() || n < 0 || (size_t)n >= sizeof(request)) goto out;
     for (key = 4659; key >= 4402; key--) {
@@ -190,7 +192,9 @@ static int ipc_command(const char *command, char *result, size_t size)
     }
     if (queue < 0) goto out;
     (void)ipc_send_request(key, request, n, 0, 1);
-    for (i = 0; i < 300; i++) {
+    tries = timeout_ms / 100;
+    if (tries < 1) tries = 1;
+    for (i = 0; i < tries; i++) {
         ssize_t length = msgrcv(queue, &response, sizeof(response.data) - 1, 0, IPC_NOWAIT | MSG_NOERROR);
 #ifdef AT_HTTP_DEBUG
         if (length >= 0) {
@@ -202,9 +206,9 @@ static int ipc_command(const char *command, char *result, size_t size)
         }
 #endif
         /* AT 回复事件：0x152f（部分固件）、0x1531（F32 Pro / U10L 实测）、
-           0x1530（U15 实测） */
+           0x1530（U15 实测）、0x1534（F32 Pro Single 实测） */
         if (length >= 16 && (response.data[8] == 0x2f || response.data[8] == 0x30 ||
-                             response.data[8] == 0x31) &&
+                             response.data[8] == 0x31 || response.data[8] == 0x34) &&
             response.data[9] == 0x15) {
             size_t len = (size_t)length - 16;
             while (len && !response.data[16 + len - 1]) len--;
@@ -263,7 +267,7 @@ int at_http_login(struct at_http *client, const char *password)
         char *body = malloc(size);
         if (body) {
             snprintf(body, size, "goformId=LOGIN&password=%s", form);
-            if (!post(client, body, response, sizeof(response)) &&
+            if (!post(client, body, response, sizeof(response), AT_HTTP_TIMEOUT_MS / 1000) &&
                 !json_result(response, result, sizeof(result)) &&
                 (!strcmp(result, "0") || !strcmp(result, "4"))) rc = 0;
             memset(body, 0, strlen(body)); free(body);
@@ -274,16 +278,18 @@ int at_http_login(struct at_http *client, const char *password)
     return client->ipc_ready || client->http_ready ? 0 : -1;
 }
 
-static int http_command(struct at_http *client, const char *command, char *result, size_t size)
+static int http_command(struct at_http *client, const char *command, char *result, size_t size,
+                        int timeout_ms)
 {
     char response[16384];
     char *form = form_encode(command), *body;
-    int rc = -1;
+    int rc = -1, seconds = timeout_ms / 1000;
     if (!form) return -1;
+    if (seconds < 1) seconds = 1;
     body = malloc(strlen(form) + 48);
     if (body) {
         sprintf(body, "goformId=EXECUTE_AT_COMMAND&at_cmd=%s", form);
-        if (!post(client, body, response, sizeof(response))) rc = json_result(response, result, size);
+        if (!post(client, body, response, sizeof(response), seconds)) rc = json_result(response, result, size);
         memset(body, 0, strlen(body));
         free(body);
     }
@@ -306,38 +312,44 @@ static int command_ok(const char *result)
 int at_http_command(struct at_http *client, const char *command, char *result, size_t size)
 {
     client->last_ipc = 0;
-    if (client->ipc_ready && !ipc_command(command, result, size) && command_ok(result)) {
+    if (client->ipc_ready && !ipc_command(command, result, size, AT_HTTP_TIMEOUT_MS) && command_ok(result)) {
         client->last_ipc = 1;
         return 0;
     }
-    if (client->http_ready && !http_command(client, command, result, size) && command_ok(result))
+    if (client->http_ready && !http_command(client, command, result, size, AT_HTTP_TIMEOUT_MS) && command_ok(result))
         return 0;
     client->failed = 1;
     return -1;
 }
 
-int at_http_command_on(struct at_http *client, enum at_transport transport,
-                       const char *command, char *result, size_t size)
+int at_http_command_on_timeout(struct at_http *client, enum at_transport transport,
+                               const char *command, char *result, size_t size, int timeout_ms)
 {
     int rc = -1;
     client->last_ipc = 0;
     if (transport == AT_TRANSPORT_INTERNAL && client->ipc_ready) {
-        rc = ipc_command(command, result, size);
+        rc = ipc_command(command, result, size, timeout_ms);
         if (!rc) client->last_ipc = 1;
     } else if (transport == AT_TRANSPORT_WEB && client->http_ready)
-        rc = http_command(client, command, result, size);
+        rc = http_command(client, command, result, size, timeout_ms);
     return rc;
+}
+
+int at_http_command_on(struct at_http *client, enum at_transport transport,
+                       const char *command, char *result, size_t size)
+{
+    return at_http_command_on_timeout(client, transport, command, result, size, AT_HTTP_TIMEOUT_MS);
 }
 
 int at_http_command_once(struct at_http *client, const char *command, char *result, size_t size)
 {
     client->last_ipc = 0;
     if (client->ipc_ready) {
-        if (!ipc_command(command, result, size) && command_ok(result)) {
+        if (!ipc_command(command, result, size, AT_HTTP_TIMEOUT_MS) && command_ok(result)) {
             client->last_ipc = 1;
             return 0;
         }
-    } else if (client->http_ready && !http_command(client, command, result, size) && command_ok(result)) {
+    } else if (client->http_ready && !http_command(client, command, result, size, AT_HTTP_TIMEOUT_MS) && command_ok(result)) {
         return 0;
     }
     client->failed = 1;
@@ -346,7 +358,7 @@ int at_http_command_once(struct at_http *client, const char *command, char *resu
 
 int at_http_command_web(struct at_http *client, const char *command, char *result, size_t size)
 {
-    if (client->http_ready && !http_command(client, command, result, size) && command_ok(result))
+    if (client->http_ready && !http_command(client, command, result, size, AT_HTTP_TIMEOUT_MS) && command_ok(result))
         return 0;
     client->failed = 1;
     return -1;
@@ -355,6 +367,6 @@ int at_http_command_web(struct at_http *client, const char *command, char *resul
 int at_http_command_alternate(struct at_http *client, const char *command, char *result, size_t size)
 {
     if (client->last_ipc && client->http_ready &&
-        !http_command(client, command, result, size) && command_ok(result)) return 0;
+        !http_command(client, command, result, size, AT_HTTP_TIMEOUT_MS) && command_ok(result)) return 0;
     return -1;
 }

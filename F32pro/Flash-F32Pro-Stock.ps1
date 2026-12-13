@@ -30,6 +30,7 @@ $CORE = @{
   "/sbin/atweb"      = "sbin\atweb"
   "/sbin/internet.sh" = "sbin\internet.sh"
   "/sbin/rm_dev.sh"  = "sbin\rm_dev.sh"
+  "/sbin/lan_access_internet_drop.sh" = "sbin\lan_access_internet_drop.sh"
 }
 
 function Adb([string[]]$a) { return (& $script:ADB @a 2>&1 | Out-String) }
@@ -122,6 +123,7 @@ function RestoreWeb([string]$bkWeb, [int]$bkCount) {
   }
   Log ("  上传未通过，用{0}（{1} 个文件）回灌 ..." -f $(if ($src -eq $bkWeb) { "本地备份" } else { "载荷原厂 web" }), $srcCount) "Yellow"
   $rzip = BuildWebZip $src
+  Adb @("shell",'grep /etc_ro/web /proc/mounts | while read d m x; do umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null; done') | Out-Null
   Adb @("shell","rm -rf /etc_ro/web") | Out-Null
   PushWebZip $rzip "/etc_ro/web"
   $rc = @(((Adb @("shell","find /etc_ro/web -type f")) -split "`r?`n") | Where-Object { $_.Trim() -ne "" }).Count
@@ -318,19 +320,75 @@ Adb @("shell","mount -o remount,rw / 2>/dev/null; mount | grep ' / '") | ForEach
 # 写 web 前先停 smsims 并卸载页面补丁，避免写穿 bind mount
 Adb @("shell","if [ -x /mnt/userdata/smsims/stop.sh ]; then sh /mnt/userdata/smsims/stop.sh >/dev/null 2>&1; fi; for M in /etc_ro/web /etc_ro/web/js /etc_ro/web/js/sms/smslist.js /etc_ro/web/js/status/statusBar.js /etc_ro/web/js/status/device_info.js; do umount $M 2>/dev/null; done; killall -9 smswebhook zxct-ims 2>/dev/null; true") | Out-Null
 Log "  已停止 smsims 并卸载页面补丁挂载" "Green"
-# 先在本机打好包，打包成功后再删设备 web，避免打包失败导致设备 web 为空
-$webZip = BuildWebZip $PayloadWeb
-Log "  载荷已打包完成，开始删除旧 web" "Green"
+# 优先整包写入：设备有 unzip 时推一个 zip 解压，失败或没有 unzip 则回退逐文件
+$useZip = $false
+$uz = Adb @("shell","if command -v unzip >/dev/null 2>&1 || busybox 2>&1 | grep -qw unzip; then echo UNZIP_OK; else echo UNZIP_NO; fi")
+$useZip = ($uz -match "UNZIP_OK")
+$webZip = $null
+if ($useZip) {
+  # 先在本机打好包，打包成功后再删设备 web，避免打包失败导致设备 web 为空
+  $webZip = BuildWebZip $PayloadWeb
+  if (-not $webZip) { Log "  本地打包失败，退回逐文件写入" "Yellow"; $useZip = $false }
+  else {
+    Log "  载荷已打包完成，开始上传整包" "Green"
+    $zSize = (Get-Item $webZip).Length
+    $zpOk = $false
+    for ($try = 1; $try -le 3; $try++) {
+      Adb @("-s",$SER,"push",$webZip,"/tmp/sw_web.zip") | Out-Null
+      $zGot = ((Adb @("shell","wc -c < /tmp/sw_web.zip 2>/dev/null")) -replace "[^0-9]","")
+      if ($zGot -eq "$zSize") { $zpOk = $true; break }
+      Start-Sleep -Milliseconds 800
+    }
+    if (-not $zpOk) { Log "  整包上传失败，退回逐文件写入" "Yellow"; $useZip = $false }
+  }
+} else {
+  Log "  设备无 unzip，直接逐文件写入" "Yellow"
+}
 Adb @("shell","rm -rf /etc_ro/web_new") | Out-Null
+# 先卸载 /etc_ro/web 下的残留挂载（美化版的 sysstat.json tmpfs 等），否则 rm -rf 删不掉会导致删除校验失败
+Adb @("shell",'grep /etc_ro/web /proc/mounts | while read d m x; do umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null; done') | Out-Null
 Adb @("shell","rm -rf /etc_ro/web") | Out-Null
 $still = (Adb @("shell","if [ -d /etc_ro/web ]; then echo WEB_STILL; fi")) -join ""
 if ($still -match "WEB_STILL") {
   Log "删除旧 /etc_ro/web 未彻底（可能仍有挂载），已中止，请检查挂载状态" "Red"
-  if (Test-Path $webZip) { Remove-Item $webZip -Force -ErrorAction SilentlyContinue }
+  if ($webZip -and (Test-Path $webZip)) { Remove-Item $webZip -Force -ErrorAction SilentlyContinue }
   Read-Host "回车退出" | Out-Null; exit 1
 }
 Log ("  已删除旧 /etc_ro/web（备份：" + $bkWeb + "）") "Yellow"
-PushWebZip $webZip "/etc_ro/web"
+if ($useZip) {
+  $uzOut = Adb @("shell","mkdir -p /etc_ro/web; unzip -o -q /tmp/sw_web.zip -d /etc_ro/web 2>/dev/null || busybox unzip -o -q /tmp/sw_web.zip -d /etc_ro/web; find /etc_ro/web -type f | wc -l")
+  $uzCnt = ((@($uzOut -split "`r?`n") | Where-Object { $_.Trim() -match "^\d+$" } | Select-Object -Last 1) -replace "[^0-9]","")
+  if ($uzCnt -eq "$($webItems.Count)") {
+    Log ("  整包写入完成：解压 {0} 个文件" -f $uzCnt) "Green"
+  } else {
+    Log ("  整包解压文件数不符（{0} / 期望 {1}），退回逐文件写入" -f $uzCnt, $webItems.Count) "Yellow"
+    $useZip = $false
+  }
+}
+if (-not $useZip) {
+  # 逐文件写入 web（整包不可用、上传失败或解压不完整时），每项重试 3 次
+  $wCount = 0; $wFail = 0
+  foreach ($it in $webItems) {
+    $wsrc = Join-Path $PayloadDir ($it.Rel.TrimStart("/") -replace "/","\")
+    $wok = $false; $wgot = ""
+    for ($try = 1; -not $wok -and $try -le 3; $try++) {
+      Adb @("-s",$SER,"push",$wsrc,$it.Rel) | Out-Null
+      $wgot = ((Adb @("shell",("wc -c < {0} 2>/dev/null" -f $it.Rel))) -replace "[^0-9]","")
+      if ($wgot -eq "$($it.Size)") { $wok = $true; break }
+      Start-Sleep -Milliseconds 800
+    }
+    if ($wok) { Adb @("shell",("chmod {0} {1}" -f $it.Perm,$it.Rel)) | Out-Null; $wCount++ }
+    else { Log ("  写入失败：" + $it.Rel + " 设备=" + $wgot + " 期望=" + $it.Size) "Red"; $wFail++ }
+  }
+  Log ("  逐文件写入完成：成功 {0} / 失败 {1}" -f $wCount, $wFail) $(if ($wFail -eq 0) { "Green" } else { "Yellow" })
+  if ($wFail -gt 0) {
+    Log "  逐文件写入有失败项，用备份回灌 /etc_ro/web" "Red"
+    RestoreWeb $bkWeb $bkCount
+    Read-Host "回车退出" | Out-Null; exit 1
+  }
+}
+if ($webZip -and (Test-Path $webZip)) { Remove-Item $webZip -Force -ErrorAction SilentlyContinue }
+Adb @("shell","rm -f /tmp/sw_web.zip") | Out-Null
 $cnt = @(((Adb @("shell","find /etc_ro/web -type f")) -split "`r?`n") | Where-Object { $_.Trim() -ne "" }).Count
 Log ("  web 上传完成：设备 {0} 个 / 本地 {1} 个" -f $cnt, $webItems.Count)
 if ($cnt -lt $webItems.Count) {
@@ -368,6 +426,7 @@ cp /tmp/_goahead /bin/goahead && chmod 755 /bin/goahead
 cp /tmp/_atweb /sbin/atweb && chmod 755 /sbin/atweb
 cp /tmp/_internet.sh /sbin/internet.sh && chmod 755 /sbin/internet.sh
 cp /tmp/_rm_dev.sh /sbin/rm_dev.sh && chmod 755 /sbin/rm_dev.sh
+cp /tmp/_lan_access_internet_drop.sh /sbin/lan_access_internet_drop.sh && chmod 755 /sbin/lan_access_internet_drop.sh
 sync
 echo WRITE_DONE
 "@
@@ -405,11 +464,11 @@ Log "  已停止远程管理代理（zte_dm / cwmpd / ztedm_timer / zte_log_agen
   Log "已跳过去控（去过控的设备无需重复执行）" "Yellow"
 }
 # 清理美化包历史遗留（.off 副本 / 测试 CGI / 0 字节占位）
-Adb @("shell","rm -f /bin/cwmpd.off /bin/zte_dm.off /bin/zte_log_agent.off /bin/ztedm_timer.off /etc_ro/cgi-bin/test.cgi /etc_ro/cgi-bin/test2.cgi /sbin/sysstat.sh.new 2>/dev/null; rmdir /etc_ro/cgi-bin 2>/dev/null; true") | Out-Null
+Adb @("shell","rm -f /bin/cwmpd.off /bin/zte_dm.off /bin/zte_log_agent.off /bin/ztedm_timer.off /etc_ro/cgi-bin/test.cgi /etc_ro/cgi-bin/test2.cgi /sbin/sysstat.sh /sbin/sysstat.sh.new /sbin/sysstatd /sbin/firewall_dns_redirect.sh 2>/dev/null; rmdir /etc_ro/cgi-bin 2>/dev/null; true") | Out-Null
 Adb @("shell","mount -o remount,ro / 2>/dev/null; sync") | Out-Null
 Log "  rootfs 已恢复只读" "Green"
 if ($rbad -ne 0) { Log ("回读校验失败：{0} 项不一致" -f $rbad) "Red"; Read-Host "回车退出" | Out-Null; exit 1 }
-Log ("  回读校验通过：web {0} 个文件 + 4 个核心文件" -f $webItems.Count) "Green"
+Log ("  回读校验通过：web {0} 个文件 + {1} 个核心文件" -f $webItems.Count, $CORE.Count) "Green"
 
 if ($doDecontrol) {
 # [去控] 企鹅助手 SZXK 全套（不含水印）：NV + 停进程 + tc_tbf + hosts + 升级程序清理

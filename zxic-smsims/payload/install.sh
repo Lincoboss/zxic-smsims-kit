@@ -282,15 +282,16 @@ else
 	echo "  数据库   : $DETECT_DB（文件不存在）"
 fi
 
-if [ -f "$CONF_FILE" ] && { [ -n "$DETECT_KEEP" ] || [ -n "$DETECT_DB" ]; }; then
+# 首次安装时配置文件尚未生成，先创建空文件再写入检测到的参数，
+# 否则这里被文件存在条件跳过，smswebhook 会一直用默认 keep_sms
+if [ -n "$DETECT_KEEP" ] || [ -n "$DETECT_DB" ]; then
+	[ -f "$CONF_FILE" ] || : > "$CONF_FILE"
 	CHANGED=0
-	if [ -n "$DETECT_KEEP" ] && grep -q '^keep_sms=' "$CONF_FILE"; then
-		CUR_KEEP=$(sed -n 's/^keep_sms=//p' "$CONF_FILE" | head -n 1 | tr -d ' \r')
-		# 值没变就不重写配置，避免安装时多做一次重启
-		if [ "$CUR_KEEP" != "$DETECT_KEEP" ]; then
-			sed "s/^keep_sms=.*/keep_sms=$DETECT_KEEP/" "$CONF_FILE" > "$CONF_FILE.tmp" \
-				&& cat "$CONF_FILE.tmp" > "$CONF_FILE" && CHANGED=1
-			rm -f "$CONF_FILE.tmp"
+	if [ -n "$DETECT_KEEP" ]; then
+		# 只在配置里没有 keep_sms 时写入检测值（首次安装就是这种情况）；
+		# 已存在则视为用户设置过，重装不覆盖
+		if ! grep -q '^keep_sms=' "$CONF_FILE"; then
+			echo "keep_sms=$DETECT_KEEP" >> "$CONF_FILE" && CHANGED=1
 		fi
 	fi
 	if [ -n "$DETECT_DB" ]; then

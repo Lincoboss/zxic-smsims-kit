@@ -12,6 +12,9 @@
 #define USIM_STATE_PATH "/mnt/userdata/zxct-ims-start/aka.state"
 #endif
 
+/* AUTH 长帧可能被固件整帧吞掉（无任何回复），超时比普通命令短得多 */
+#define USIM_AUTH_TIMEOUT_MS 5000
+
 static void auth_result(const char *stage, const unsigned char *data, size_t length)
 {
     char line[128];
@@ -85,6 +88,14 @@ static int load_state(struct usim *sim)
     return 0;
 }
 
+static int unhex(char c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+}
+
 static int close_channel(struct usim *sim)
 {
     char command[32], result[1024];
@@ -124,10 +135,9 @@ int usim_next(struct usim *sim)
         if (at_http_command_on(sim->at, sim->transport, "AT", result, sizeof(result)) || !terminal_ok(result)) continue;
         /* F32 Pro / U10L 的固件不支持 CCHO：此时不放弃 ZSIM，改用基本通道继续 */
         if (sim->mode <= 2 && !sim->ccho_uncertain) {
-            if (at_http_command_on(sim->at, sim->transport, "AT+CCHO=\"A0000000871002\"", result, sizeof(result)) ||
-                !terminal_ok(result)) {
-                sim->ccho_uncertain = 1;
-            } else {
+            sim->channel = 0;
+            if (!at_http_command_on(sim->at, sim->transport, "AT+CCHO=\"A0000000871002\"", result, sizeof(result)) &&
+                terminal_ok(result)) {
                 p = result;
                 while (*p) {
                     while (*p == '\r' || *p == '\n' || *p == ' ') p++;
@@ -143,8 +153,8 @@ int usim_next(struct usim *sim)
                     while (*p && *p != '\n') p++;
                     if (*p) p++;
                 }
-                if (!sim->channel) sim->ccho_uncertain = 1;
             }
+            if (!sim->channel) sim->ccho_uncertain = 1;
         }
         length = sizeof(response);
         /* 必须真的返回 9000 才算通道可用；部分固件会回 6B00 等错误状态，
@@ -208,58 +218,39 @@ static int remember_challenge(struct usim *sim, const unsigned char *data)
     return 0;
 }
 
-static int unhex(char c)
-{
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    return -1;
-}
-
-int usim_transmit(struct usim *sim, const unsigned char *apdu, size_t len,
-                  unsigned char *response, size_t *response_len)
+/* 按指定命令形态发出 APDU 并解析回复。format：1/2 = ZSIM，3/4 = CSIM，偶数带引号 */
+static int transmit_once(struct usim *sim, int format, const unsigned char *data, size_t len,
+                         unsigned char *response, size_t capacity, size_t *response_len,
+                         int timeout_ms)
 {
     static const char digits[] = "0123456789ABCDEF";
-    unsigned char data[256];
     char hex[513], command[560], result[2048], *p, *end;
-    size_t i, count, capacity = *response_len;
+    size_t i, count;
     long chars, sequence;
+    int auth = data[1] == 0x88;
     *response_len = 0;
-    if (sim->mode < 1 || sim->mode > 4 || len < 4 || len > 255 || (apdu[0] & 0x43)) return -1;
-    memcpy(data, apdu, len);
-    /* ZSIM 用第 3 个参数指定逻辑通道，APDU 的 CLA 必须保持 0x00；
-       否则固件不回任何响应（F32 Pro / U10L 实测）。CSIM 才把通道写进 CLA。 */
-    if (sim->mode > 2) data[0] |= (unsigned char)sim->channel;
-    if (len == 39 && data[1] == 0x88 && data[2] == 0 && data[3] == 0x81 &&
-        data[4] == 34 && data[5] == 16 && data[22] == 16) data[len++] = 0;
-    if (data[1] == 0x88) {
-        if (len != 40 || data[2] != 0 || data[3] != 0x81 || data[4] != 34 ||
-            data[5] != 16 || data[22] != 16 || data[39] != 0 ||
-            remember_challenge(sim, data + 4)) return -1;
-    }
     for (i = 0; i < len; i++) {
         hex[i * 2] = digits[data[i] >> 4]; hex[i * 2 + 1] = digits[data[i] & 15];
     }
     hex[len * 2] = 0;
-    if (sim->mode == 1) snprintf(command, sizeof(command), "AT+ZSIM=%u,%s,%d", (unsigned int)(len * 2), hex, sim->channel);
-    else if (sim->mode == 2) snprintf(command, sizeof(command), "AT+ZSIM=%u,\"%s\",%d", (unsigned int)(len * 2), hex, sim->channel);
-    else if (sim->mode == 3) snprintf(command, sizeof(command), "AT+CSIM=%u,%s", (unsigned int)(len * 2), hex);
+    if (format == 1) snprintf(command, sizeof(command), "AT+ZSIM=%u,%s,%d", (unsigned int)(len * 2), hex, sim->channel);
+    else if (format == 2) snprintf(command, sizeof(command), "AT+ZSIM=%u,\"%s\",%d", (unsigned int)(len * 2), hex, sim->channel);
+    else if (format == 3) snprintf(command, sizeof(command), "AT+CSIM=%u,%s", (unsigned int)(len * 2), hex);
     else snprintf(command, sizeof(command), "AT+CSIM=%u,\"%s\"", (unsigned int)(len * 2), hex);
-    if (data[1] == 0x88) sim->aka_failed = 1;
-    if (at_http_command_on(sim->at, sim->transport, command, result, sizeof(result))) {
+    if (at_http_command_on_timeout(sim->at, sim->transport, command, result, sizeof(result), timeout_ms)) {
 #ifdef USIM_DEBUG
         {
             char dbg[192];
-            int dn = snprintf(dbg, sizeof(dbg), "USIM cmd fail mode=%d result=[%.120s]\n",
-                              sim->mode, result);
+            int dn = snprintf(dbg, sizeof(dbg), "USIM cmd fail format=%d result=[%.120s]\n",
+                              format, result);
             if (dn > 0) (void)write(STDERR_FILENO, dbg, (size_t)dn);
         }
 #endif
-        if (data[1] == 0x88) (void)write(STDERR_FILENO, "SIM AUTH AT transport failed.\n", 30);
+        if (auth) (void)write(STDERR_FILENO, "SIM AUTH AT transport failed.\n", 30);
         return -1;
     }
     if (!terminal_ok(result)) {
-        if (data[1] == 0x88) {
+        if (auth) {
             const char *cme = strstr(result, "+CME ERROR:");
             char line[64];
             int n = cme ? snprintf(line, sizeof(line), "SIM AUTH CME error %ld.\n", strtol(cme + 11, NULL, 10)) :
@@ -268,7 +259,7 @@ int usim_transmit(struct usim *sim, const unsigned char *apdu, size_t len,
         }
         return -1;
     }
-    p = strstr(result, sim->mode <= 2 ? "+ZSIM:" : "+CSIM:");
+    p = strstr(result, format <= 2 ? "+ZSIM:" : "+CSIM:");
     if (!p) return -1;
     p += 6; while (*p == ' ') p++;
     if (*p < '0' || *p > '9') return -1;
@@ -294,6 +285,39 @@ int usim_transmit(struct usim *sim, const unsigned char *apdu, size_t len,
     if (*p && *p != '\r' && *p != '\n') return -1;
     *response_len = count;
     return 0;
+}
+
+int usim_transmit(struct usim *sim, const unsigned char *apdu, size_t len,
+                  unsigned char *response, size_t *response_len)
+{
+    unsigned char data[256];
+    size_t full = len, capacity = *response_len;
+    int attempt, quoted;
+    *response_len = 0;
+    if (sim->mode < 1 || sim->mode > 4 || len < 4 || len > 255 || (apdu[0] & 0x43)) return -1;
+    memcpy(data, apdu, len);
+    /* ZSIM 用第 3 个参数指定逻辑通道，APDU 的 CLA 必须保持 0x00；
+       否则固件不回任何响应（F32 Pro / U10L 实测）。CSIM 才把通道写进 CLA。 */
+    if (sim->mode > 2) data[0] |= (unsigned char)sim->channel;
+    if (data[1] != 0x88)
+        return transmit_once(sim, sim->mode, data, len, response, capacity, response_len,
+                             AT_HTTP_TIMEOUT_MS);
+    if (data[2] != 0 || data[3] != 0x81 || data[4] != 34 || data[5] != 16 || data[22] != 16) return -1;
+    if (full == 39) data[full++] = 0;
+    if (full != 40 || data[39] != 0 || remember_challenge(sim, data + 4)) return -1;
+    sim->aka_failed = 1;
+    /* 有的固件吞掉 40 字节 AUTH 长帧：依次回退 39 字节、带引号形态，
+       任一形态拿到回复就采用（挑战已在上面登记，不会重放同一挑战） */
+    quoted = sim->mode <= 2 ? 2 : 4;
+    for (attempt = 0; attempt < 4; attempt++) {
+        int format = attempt >= 2 ? quoted : sim->mode;
+        size_t send = (attempt & 1) ? 39 : 40;
+        if (attempt >= 2 && quoted == sim->mode) continue;
+        if (!transmit_once(sim, format, data, send, response, capacity, response_len,
+                           USIM_AUTH_TIMEOUT_MS))
+            return 0;
+    }
+    return -1;
 }
 
 int usim_authenticate(struct usim *sim, const unsigned char rand[16],
