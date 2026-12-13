@@ -252,6 +252,7 @@ $useZip = ($uz -match "UNZIP_OK")
 if ($useZip) {
   $webZip = BuildWebZip
   if (-not $webZip) { Log "  本地打包失败，退回逐文件写入" "Yellow"; $useZip = $false }
+  else { Log ("  载荷已打包完成：{0:N2} MiB，开始上传整包" -f ((Get-Item $webZip).Length / 1MB)) "Green" }
 }
 if ($useZip) {
   $zSize = (Get-Item $webZip).Length
@@ -266,22 +267,32 @@ if ($useZip) {
 }
 # 先卸载 /etc_ro/web 下的残留挂载（美化版的 sysstat.json tmpfs 等），否则 rm -rf 删不掉会多出文件
 Adb @("shell",'grep /etc_ro/web /proc/mounts | while read d m x; do umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null; done') | Out-Null
+Adb @("shell","rm -rf /etc_ro/web") | Out-Null
+$still = (Adb @("shell","if [ -d /etc_ro/web ]; then echo WEB_STILL; fi")) -join ""
+if ($still -match "WEB_STILL") {
+  Log "  删除旧 /etc_ro/web 未彻底（可能仍有挂载），已中止，请检查挂载状态" "Red"
+  if ($webZip -and (Test-Path $webZip)) { Remove-Item $webZip -Force -ErrorAction SilentlyContinue }
+  Read-Host "回车退出" | Out-Null; exit 1
+}
+Log ("  已删除旧 /etc_ro/web（备份：" + $bk + "）") "Yellow"
 if ($useZip) {
-  $uzOut = Adb @("shell","rm -rf /etc_ro/web; mkdir -p /etc_ro/web; unzip -o -q /tmp/sw_web.zip -d /etc_ro/web 2>/dev/null || busybox unzip -o -q /tmp/sw_web.zip -d /etc_ro/web; find /etc_ro/web -type f | wc -l")
+  $uzOut = Adb @("shell","mkdir -p /etc_ro/web; unzip -o -q /tmp/sw_web.zip -d /etc_ro/web 2>/dev/null || busybox unzip -o -q /tmp/sw_web.zip -d /etc_ro/web; find /etc_ro/web -type f | wc -l")
   $uzCnt = ((@($uzOut -split "`r?`n") | Where-Object { $_.Trim() -match "^\d+$" } | Select-Object -Last 1) -replace "[^0-9]","")
   if ($uzCnt -eq "$($webItems.Count)") {
-    Log ("  整包写入完成：解压 {0} 个文件（剩余逐文件核对）" -f $uzCnt) "Green"
+    Log ("  整包写入完成：解压 {0} 个文件" -f $uzCnt) "Green"
   } else {
     Log ("  整包解压文件数不符（{0} / 期望 {1}），退回逐文件写入" -f $uzCnt, $webItems.Count) "Yellow"; $useZip = $false
   }
 }
 $okc = 0; $failc = 0
 $failed = @()
+$webOk = 0; $webFail = 0; $coreOk = 0; $coreFail = 0
 foreach ($it in $items) {
+  $isWeb = $it.Rel -like "/etc_ro/web/*"
   $src = Join-Path $PayloadDir ($it.Rel.TrimStart("/") -replace "/","\")
   $okf = $false; $got = ""
   # 整包已写入的文件：只核对大小，不再重复 push
-  if ($useZip -and $it.Rel -like "/etc_ro/web/*") {
+  if ($useZip -and $isWeb) {
     $got = ((Adb @("shell",("wc -c < {0} 2>/dev/null" -f $it.Rel))) -replace "[^0-9]","")
     if ($got -eq "$($it.Size)") { $okf = $true }
   }
@@ -291,13 +302,26 @@ foreach ($it in $items) {
     if ($got -eq "$($it.Size)") { $okf = $true; break }
     Start-Sleep -Milliseconds 800
   }
-  if ($okf) { Adb @("shell",("chmod {0} {1}" -f $it.Perm,$it.Rel)) | Out-Null; $okc++ }
-  else { Log ("  写入失败：" + $it.Rel + " 设备=" + $got + " 期望=" + $it.Size) "Red"; $failc++; $failed += $it }
+  if ($okf) {
+    Adb @("shell",("chmod {0} {1}" -f $it.Perm,$it.Rel)) | Out-Null
+    $okc++
+    if ($isWeb) { $webOk++ } else { $coreOk++ }
+  } else {
+    Log ("  写入失败：" + $it.Rel + " 设备=" + $got + " 期望=" + $it.Size) "Red"
+    $failc++
+    if ($isWeb) { $webFail++ } else { $coreFail++ }
+    $failed += $it
+  }
 }
 if ($webZip) {
   Adb @("shell","rm -f /tmp/sw_web.zip") | Out-Null
   Remove-Item $webZip -Force -ErrorAction SilentlyContinue
 }
+$devWeb = @(((Adb @("shell","find /etc_ro/web -type f 2>/dev/null")) -split "`r?`n") | Where-Object { $_.Trim() -ne "" }).Count
+Log ("  web 上传完成：设备 {0} 个 / 本地 {1} 个（成功 {2} / 失败 {3}）" -f $devWeb, $webItems.Count, $webOk, $webFail) $(if ($webFail -eq 0) { "Green" } else { "Yellow" })
+if ($devWeb -gt $webItems.Count) { Log ("  设备多出 {0} 个文件（不参与校验，按 MD5 逐项核对）" -f ($devWeb - $webItems.Count)) "Yellow" }
+elseif ($devWeb -lt $webItems.Count) { Log ("  web 文件数不足（设备 {0} < 本地 {1}），上传不完整" -f $devWeb, $webItems.Count) "Red" }
+Log ("  核心文件写入完成：成功 {0} / 失败 {1}" -f $coreOk, $coreFail) $(if ($coreFail -eq 0) { "Green" } else { "Yellow" })
 Log ("  写入完成：成功 {0} / 失败 {1}" -f $okc, $failc) $(if ($failc -eq 0) { "Green" } else { "Yellow" })
 
 # [6/8-2] 写入失败自动回灌：用 [5/8] 的 PC 备份把失败项恢复为刷入前版本
@@ -356,7 +380,9 @@ foreach ($it in $items) {
   }
 }
 if ($kept -gt 0) { Log ("  其中 {0} 个文件保留刷入前版本（自动回灌，属预期）" -f $kept) "Yellow" }
-if ($allOk) { Log ("  其余 {0} 个文件 MD5 一致" -f ($items.Count - $kept)) "Green" } else { Log "  有文件不一致，建议重跑本脚本" "Red" }
+if (-not $allOk) { Log "  有文件不一致，建议重跑本脚本" "Red" }
+elseif ($kept -gt 0) { Log ("  上传校验通过：{0} 个文件 MD5 一致，{1} 个已回灌" -f ($items.Count - $kept), $kept) "Yellow" }
+else { Log ("  上传校验通过：全部 {0} 个文件 MD5 一致" -f $items.Count) "Green" }
 $imeiAfter = ((Adb @("shell","nv get imei")) -replace "[^0-9A-Za-z]","")
 Log ("刷入后 IMEI：" + $imeiAfter) "Yellow"
 if ($imeiAfter -ne $imeiBefore) { Log "IMEI 发生变化！请立即停止并检查" "Red"; $allOk = $false }
@@ -427,25 +453,34 @@ if (-not $up) {
   Log ("完整日志：" + $LOG) "Cyan"
   exit 0
 }
-Log "adb 已回连，轮询 goahead :80（最多 90 秒）..." "Cyan"
-$ready = $false
+Log "adb 已回连，轮询 :80 / :9090（最多 90 秒）..." "Cyan"
+$ready = $false; $readyAt = $false
 $dl = (Get-Date).AddSeconds(90)
 while ((Get-Date) -lt $dl) {
-  $p80 = (Adb @("shell","netstat -lnt 2>/dev/null | grep ':80 '")) -replace "\s+"," "
-  if ($p80 -match ":80\b") { $ready = $true; break }
+  $p = (Adb @("shell","netstat -lnt 2>/dev/null | grep -E ':(80|9090) '")) -replace "\s+"," "
+  if ($p -match ":80\b") { $ready = $true }
+  if ($p -match ":9090\b") { $readyAt = $true }
+  if ($ready -and $readyAt) { break }
   Start-Sleep -Seconds 3
 }
 if ($ready) { Log "  goahead 已监听 :80" "Green" } else { Log "  90 秒内 :80 未监听，稍后刷新 / Ctrl+F5 重试" "Yellow" }
-try {
-  $w = (Invoke-WebRequest -Uri "http://192.168.0.1/index.html" -TimeoutSec 8 -UseBasicParsing).StatusCode
-  Log ("后台 :80 -> {0}，请 Ctrl+F5 强刷页面" -f $w) "Green"
-} catch { Log "后台 :80 暂未响应，等 30 秒后再刷新 / Ctrl+F5" "Yellow" }
-$p9090 = (Adb @("shell","netstat -lnt 2>/dev/null | grep ':9090 '")) -replace "\s+"," "
-if ($p9090 -match ":9090") { Log "  atweb 已监听 :9090" "Green" } else { Log "  :9090 未监听：atweb 自启在开机 20~25 秒后，稍等再刷新；若一直不通检查 /sbin/atweb" "Yellow" }
+# PC 端确认后台能出页面：刚重启时 goahead 已监听但还没出页面，重试 3 次避免误报
+$httpCode = 0
+for ($try = 1; $try -le 3; $try++) {
+  try {
+    $httpCode = (Invoke-WebRequest -Uri "http://192.168.0.1/index.html" -TimeoutSec 8 -UseBasicParsing).StatusCode
+    if ($httpCode -eq 200) { break }
+  } catch { $httpCode = 0 }
+  if ($try -lt 3) { Log ("  后台暂未响应（第 {0} 次），5 秒后重试..." -f $try) "Yellow"; Start-Sleep -Seconds 5 }
+}
+if ($httpCode -eq 200) { Log "后台 :80 -> 200，Ctrl+F5 后顶部菜单应出现「高级设置」" "Green" }
+else { Log "后台 :80 暂未响应，等 30 秒后刷新；仍不通请检查 goahead 进程与 /etc_ro/web" "Yellow" }
+if ($readyAt) { Log "AT 通道 :9090 已监听（高级设置页面可用）" "Green" }
+else { Log "AT 通道 :9090 未监听：atweb 未启动，可重启后再看（或检查 /sbin/atweb）" "Yellow" }
 $p32095 = (Adb @("shell","netstat -lnt 2>/dev/null | grep ':32095 '")) -replace "\s+"," "
 if ($p32095 -match ":32095") { Log "  短信转发 :32095 已监听，内嵌页面可用" "Green" }
 else { Log "  短信转发 :32095 未监听：可重跑 ..\zxic-smsims\install-device.ps1 单独安装" "Yellow" }
 $vc = ((Adb @("shell","ps | grep -c -E '[z]te_dm|[c]wmpd|[z]tedm_timer|[z]te_log_agent|[s]msfwd|[s]ms_monitor'")) -replace "\D", "")
-Log ("  去控验收：vendor/forwarding processes = {0} (expect 0)" -f $vc) $(if ($vc -eq "0") { "Green" } else { "Yellow" })
-Stage "刷入完成"
+Log ("  远程管理/原厂转发进程残留 = {0}（期望 0）" -f $vc) $(if ($vc -eq "0") { "Green" } else { "Yellow" })
+Stage "刷入完成（原厂风后台）"
 Log ("完整日志：" + $LOG) "Cyan"
