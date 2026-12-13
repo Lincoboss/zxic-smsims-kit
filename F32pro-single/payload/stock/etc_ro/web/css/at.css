@@ -1,0 +1,170 @@
+/* at.css - 「高级设置 / AT 调试台」样式（独立页 at.html 与站内页 at_console 共用），作用域 .at-page */
+.at-page{
+  --primary-color:#2563eb;--primary-hover:#1d4ed8;--primary-soft:#eef4ff;
+  --secondary-color:#1e293b;--light-gray:#f4f7fc;--border-color:#e6ecf4;--line-soft:#eef2f7;
+  --error-color:#dc2626;--success-color:#16a34a;--warning-color:#f59e0b;--muted:#94a3b8;
+}
+body.at-page{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background-color:#eef2f7;margin:0;padding:16px;color:#23324a;font-size:14px;-webkit-text-size-adjust:100%;box-sizing:border-box}
+.at-page *{box-sizing:border-box}
+.at-page .container{max-width:1000px;margin:0 auto}
+
+/* 页签 */
+.at-page .tab-container{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.at-page .tab{padding:0 18px;height:40px;line-height:40px;background-color:#fff;border:1px solid var(--border-color);
+  border-radius:11px;cursor:pointer;margin:0;transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+  color:#475569;font-size:14px;font-weight:600;box-shadow:0 1px 6px rgba(15,23,42,.04);white-space:nowrap;user-select:none}
+.at-page .tab:hover{background-color:var(--primary-soft);color:var(--primary-color);border-color:#dbe6ff}
+.at-page .tab.active{background-color:var(--primary-color);color:#fff;border-color:var(--primary-color);box-shadow:0 6px 16px rgba(37,99,235,.26)}
+.at-page .tab-content{display:none}
+.at-page .tab-content.active{display:block}
+
+/* 卡片（站内页已由 pages.css 提供，#container 内的卡片样式保持一致） */
+.at-page .form-body{background-color:#fff;border:1px solid var(--border-color);border-radius:16px;padding:16px 18px 18px;
+  box-shadow:0 2px 14px rgba(15,23,42,.06)}
+.at-page .form-title{font-size:15.5px;font-weight:600;color:var(--secondary-color);margin:0 0 6px;padding-bottom:12px;
+  border-bottom:1px solid var(--line-soft);line-height:1.4}
+.at-page .row-fluid{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0;padding:10px 2px;border-bottom:1px dashed var(--line-soft)}
+.at-page .row-fluid:last-child{border-bottom:0}
+.at-page .row-fluid>label.span4,.at-page .row-fluid>.span4{flex:0 0 34%;width:34%;text-align:left;padding:0;margin:0;
+  font-weight:400;color:var(--muted);font-size:13px;line-height:1.6}
+.at-page .row-fluid>label.span8{flex:1 1 auto;min-width:0;width:auto;text-align:right;color:#0f172a;font-weight:600;
+  font-size:13.5px;line-height:1.6;word-break:break-all}
+.at-page .row-fluid>div.span8{flex:1 1 auto;min-width:0;width:auto;text-align:left}
+
+/* 控件 */
+.at-page input[type="text"],.at-page input[type="password"],.at-page input[type="number"],.at-page select,.at-page textarea{
+  width:100%;padding:0 10px;height:36px;line-height:36px;border:1px solid #d6dee8;border-radius:9px;font-size:13.5px;
+  box-sizing:border-box;background:#fff;color:#1e293b;font-family:inherit;box-shadow:none}
+.at-page textarea{height:auto;line-height:1.6;padding:8px 10px}
+.at-page input[type="text"]:focus,.at-page input[type="password"]:focus,.at-page select:focus,.at-page textarea:focus{
+  border-color:var(--primary-color);outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.at-page input[readonly]{background:#f8fafc}
+.at-page select{height:36px;background-color:#fff}
+.at-page label{font-size:13.5px;color:#334155}
+
+/* 按钮 */
+.at-page .btn-1{background-color:var(--primary-color);color:#fff;border:0;padding:0 18px;height:38px;line-height:38px;
+  border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;
+  box-shadow:0 6px 16px rgba(37,99,235,.24);transition:background-color .16s ease;width:auto}
+.at-page .btn-1:hover{background-color:var(--primary-hover)}
+.at-page .btn-1:disabled,.at-page .btn-1[disabled]{background-color:#cbd5e1;box-shadow:none;cursor:not-allowed}
+.at-page .btn-group{display:flex;gap:10px;flex-wrap:wrap}
+.at-page .btn-group .btn-1{margin:0}
+.at-page .btn-success{background-color:var(--success-color);box-shadow:0 6px 16px rgba(22,163,74,.22)}
+.at-page .btn-success:hover{background-color:#15803d}
+.at-page .btn-danger{background-color:var(--error-color);box-shadow:0 6px 16px rgba(220,38,38,.22)}
+.at-page .btn-danger:hover{background-color:#b91c1c}
+.at-page .form-buttons{text-align:left;margin-top:16px}
+.at-page .form-buttons .btn-1{margin-right:8px}
+
+/* 状态条（站内页用） */
+.at-page .at-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;background:#fff;
+  border:1px solid var(--border-color);border-radius:14px;box-shadow:0 2px 14px rgba(15,23,42,.06);font-size:13px;color:#475569}
+.at-page .at-dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:0 0 9px}
+.at-page .at-dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.16)}
+.at-page .at-dot.err{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+.at-page .at-bar .spacer{flex:1 1 auto}
+.at-page .at-bar a{color:#2563eb;text-decoration:none;font-weight:600;font-size:12.5px}
+.at-page .at-bar a:hover{text-decoration:underline}
+
+/* AT 结果区 */
+.at-page #at_result{width:100%;padding:12px;border:1px solid var(--border-color);border-radius:12px;
+  font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:12.5px;background-color:#f8fafc;
+  resize:vertical;min-height:200px;box-sizing:border-box;white-space:pre-wrap;color:#0f172a}
+.at-page .at-command-container{display:flex;flex-direction:column;gap:8px}
+.at-page .at-input-group{display:flex;gap:10px;align-items:center;width:100%}
+.at-page .at-input-group input[type="text"]{flex:1}
+.at-page .imei-input-group{display:flex;gap:10px;align-items:center}
+.at-page .imei-input-group input[type="text"]{flex:1}
+.at-page .clear-btn{position:absolute;top:10px;right:12px;min-width:52px;height:28px;background-color:#fff;
+  border:1px solid var(--border-color);border-radius:8px;color:#64748b;font-size:12.5px;font-family:inherit;
+  line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:10;padding:0 10px;
+  box-shadow:0 1px 4px rgba(15,23,42,.06);margin:0}
+.at-page .clear-btn:hover{background-color:var(--light-gray);color:var(--primary-color);border-color:#dbe6ff}
+.at-page .command-examples{width:100%;margin-top:8px;padding:14px 16px;background-color:#f8fafc;border-radius:12px;
+  border-left:3px solid var(--primary-color);box-sizing:border-box}
+.at-page .command-examples h3{margin:0 0 10px;color:var(--secondary-color);font-size:13.5px;font-weight:600}
+.at-page .at-desc{margin:0 0 12px;padding:10px 14px;background-color:#f1f5f9;border-radius:10px;color:#475569;
+  font-size:12.5px;line-height:1.8}
+.at-page .at-desc b{color:var(--primary-color)}
+.at-page .at-result-wrap{position:relative}
+.at-page .at-cmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.at-page .at-cmd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:1px solid #dbe6ff;
+  border-radius:10px;background-color:#fff;cursor:pointer;text-align:left;font-family:inherit;transition:all .16s ease;margin:0}
+.at-page .at-cmd:hover{background-color:#eff6ff;border-color:#93c5fd;box-shadow:0 4px 12px rgba(37,99,235,.12)}
+.at-page .at-cmd:active{transform:translateY(1px)}
+.at-page .at-cmd-name{font-size:13px;font-weight:600;color:var(--primary-hover);line-height:1.4}
+.at-page .at-cmd-text{font-size:11.5px;color:#64748b;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;line-height:1.5}
+
+/* 频段药丸 */
+.at-page .band-container{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.at-page .band-checkbox{display:none}
+.at-page .band-label{display:inline-block;padding:0 14px;height:34px;line-height:34px;border:1px solid var(--border-color);
+  border-radius:10px;cursor:pointer;transition:all .16s ease;background:#fff;color:#475569;font-size:13px;font-weight:600;margin:0}
+.at-page .band-label:hover{background-color:var(--primary-soft);color:var(--primary-color);border-color:#dbe6ff}
+.at-page .band-checkbox:checked+.band-label{background-color:var(--primary-color);color:#fff;border-color:var(--primary-color);
+  box-shadow:0 6px 16px rgba(37,99,235,.24)}
+.at-page .loading{color:var(--muted);font-style:italic;font-size:13px}
+.at-page .colorHint{color:#64748b;font-size:12.5px;margin-top:10px;display:inline-block;line-height:1.7}
+.at-page .debug-status{font-weight:600;font-size:13.5px}
+.at-page .status-on{color:var(--success-color)}
+.at-page .status-off{color:var(--error-color)}
+
+/* 帮助 / 联系 */
+.at-page .help-section{margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.at-page .help-section h3{color:var(--secondary-color);margin:0 0 10px;font-size:14px;font-weight:600}
+.at-page .help-section ul,.at-page .help-section ol{padding-left:20px;margin:8px 0;color:#475569;font-size:13.5px;line-height:1.9}
+.at-page .help-section li{margin-bottom:6px}
+.at-page .help-notice{background-color:#fff8e6;padding:10px 14px;border-left:3px solid var(--warning-color);
+  margin-top:18px;font-size:13px;border-radius:0 10px 10px 0;color:#92400e}
+.at-page .contact-container{display:flex;gap:16px;justify-content:space-around;flex-wrap:wrap}
+.at-page .contact-method{flex:1;min-width:240px;text-align:center;padding:16px;background-color:#f8fafc;border:1px solid var(--line-soft);
+  border-radius:14px}
+.at-page .contact-method h4{color:var(--primary-color);margin:12px 0 6px;font-size:13.5px}
+.at-page .qrcode{max-width:180px;height:auto;border:1px solid var(--border-color);padding:5px;margin-top:10px;background:#fff;border-radius:10px}
+
+/* 弹层 */
+.at-page .overlay{position:fixed;top:0;left:0;right:0;bottom:0;background-color:rgba(15,23,42,.45);display:flex;
+  justify-content:center;align-items:center;z-index:10000}
+.at-page .overlay-content{background-color:#fff;padding:22px 26px;border-radius:16px;text-align:center;max-width:80%;
+  box-shadow:0 20px 50px rgba(15,23,42,.25);font-size:14px}
+.at-page .overlay-success{color:var(--success-color)}
+.at-page .overlay-error{color:var(--error-color)}
+
+.at-page .footer{text-align:center;margin-top:22px;padding:14px 0 4px;color:var(--muted);font-size:12.5px;
+  border-top:1px solid var(--border-color)}
+
+@media(max-width:768px){
+  body.at-page{padding:10px}
+  .at-page .tab-container{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .at-page .tab{height:36px;line-height:36px;padding:0 14px;font-size:13.5px;flex:0 0 auto}
+  .at-page .form-body{padding:14px 14px 16px;border-radius:14px}
+  .at-page .row-fluid{gap:4px;padding:9px 2px}
+  .at-page .row-fluid>label.span4,.at-page .row-fluid>.span4{flex:0 0 100%;width:100%}
+  .at-page .row-fluid>label.span8{text-align:left}
+  .at-page .row-fluid>div.span8{flex:1 1 100%}
+  .at-page .btn-group{flex-direction:column}
+  .at-page .btn-group .btn-1{width:100%}
+  .at-page .contact-container{flex-direction:column;gap:14px}
+  .at-page .contact-method{min-width:100%}
+}
+
+/* 常用命令示例：强制左对齐 */
+.at-page .command-examples,.at-page .example-list,.at-page .example-list li{text-align:left !important;}
+/* 频段选中：浅色底 + 蓝字 */
+.at-page .band-checkbox:checked+.band-label{background-color:#e8f0fe !important;color:#2563eb !important;
+  border-color:#bfd7ff !important;box-shadow:0 1px 6px rgba(37,99,235,.10) !important;}
+.at-page .band-checkbox:checked+.band-label:hover{background-color:#dbe9ff !important;}
+
+/* 选中频段文字用主题蓝（提高优先级，避免被 pages.css 的 label 颜色盖掉） */
+.at-page #band_selection .band-checkbox:checked+.band-label,
+.at-page #band_selection .band-checkbox:checked+.band-label:hover{color:#1d4ed8 !important;}
+
+/* 手机端：顶部两个链接做成可点区域（原 17px 太矮） */
+@media(max-width:900px){
+  .at-page .at-bar{padding:10px 12px;gap:8px;}
+  .at-page .at-bar a{display:inline-flex;align-items:center;height:30px;padding:0 10px;border:1px solid var(--border-color);
+    border-radius:9px;background:#fff;font-size:12.5px;}
+  .at-page .at-bar a:active{background:#eef4ff;}
+}

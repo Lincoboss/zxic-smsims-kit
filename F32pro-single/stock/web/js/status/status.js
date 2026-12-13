@@ -1,0 +1,1 @@
+define(["jquery"],function(a){return{init:a.noop}});

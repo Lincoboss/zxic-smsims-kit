@@ -1,0 +1,30 @@
+<style>
+#smsForwardPage .sf-bar{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#f7f8fc;border:1px solid #e6ecf4;border-radius:10px;margin:0 0 10px;box-sizing:border-box}
+#smsForwardPage .sf-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#smsForwardPage .sf-dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:0 0 9px}
+#smsForwardPage .sf-dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.16)}
+#smsForwardPage .sf-dot.err{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+#smsForwardPage .sf-state{font-size:13px;color:#374151;word-break:break-all}
+#smsForwardPage #sf_addr{flex:1 1 auto;min-width:0;height:34px !important;line-height:32px !important;padding:0 10px !important;margin:0 !important;box-sizing:border-box;border:1px solid #dcdfe6 !important;background:#fff !important;border-radius:6px !important;font-size:13px !important;color:#222 !important;box-shadow:none !important;-webkit-appearance:none;appearance:none;vertical-align:middle}
+#smsForwardPage #sf_addr:focus{border-color:#2f6bff !important;box-shadow:0 0 0 3px rgba(47,107,255,.14) !important;outline:0}
+#smsForwardPage #sf_conn{flex:0 0 auto;height:34px !important;line-height:32px !important;padding:0 14px !important;margin:0 !important;box-sizing:border-box;border:0 !important;border-radius:6px !important;color:#fff !important;font-size:13px !important;font-weight:600 !important;background-color:#2f6bff !important;background-image:linear-gradient(135deg,#2f6bff,#5b87ff) !important;box-shadow:none !important;text-shadow:none;cursor:pointer;vertical-align:middle;font-family:inherit}
+#smsForwardPage #sf_conn:hover{background-image:linear-gradient(135deg,#1d55e6,#4a79f5) !important}
+#smsForwardPage .sf-err{display:none;font-size:12.5px;color:#b3261e;background:#fff2f0;border:1px solid #ffd6d0;border-radius:6px;padding:7px 10px;line-height:1.6;word-break:break-all}
+#smsForwardPage .sf-hint{padding:0 0 10px;color:#8a8f99;font-size:12px;line-height:1.7}
+#smsForwardPage .sf-frame{display:block;width:100%;height:calc(100vh - 320px);min-height:420px;border:1px solid #e4e6ee;border-radius:6px;overflow:hidden;background:#fff}
+</style>
+<div id="smsForwardPage" class="form-body">
+	<div class="form-title" trans="smsforward"></div>
+	<div class="content">
+		<div class="sf-bar">
+			<div class="sf-line"><span class="sf-dot" id="sf_dot"></span><span class="sf-state" id="sf_state">正在连接短信转发服务…</span></div>
+			<div class="sf-line">
+				<input class="sf-input" id="sf_addr" type="text" maxlength="100" spellcheck="false" autocomplete="off" placeholder="http://本机IP:32095">
+				<input type="button" class="sf-conn" id="sf_conn" trans="connect" value="连接">
+			</div>
+			<div class="sf-err" id="sf_err"></div>
+		</div>
+		<div class="sf-hint" trans="smsforward_hint"></div>
+		<iframe id="sf_view" class="sf-frame" title="SMS Forwarding" src="about:blank"></iframe>
+	</div>
+</div>

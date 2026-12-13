@@ -1,0 +1,6 @@
+/sbin/zte_mifi	EXCLUDED	不要推送
+原因: 它是出厂工程调试构建(6ece815d), 与原厂包版本(b1f9e4dc)差异 18%, 与内核/驱动版本不匹配,
+      推送后设备启动阶段挂死(实测两次: v3 批量推、单独推各一次)。美化功能不依赖它。
+/etc_ro/web/sysstat.json	EXCLUDED	不要推送
+原因: 运行时由 /sbin/sysstat.sh 生成 + bind mount 到网页根的实时数据(tmpfs)。
+      推静态副本会覆盖实时数据(或失败), 且 md5 校验必然不一致。设备状态页靠它取数据。

@@ -1,0 +1,1 @@
+define(["config/menu","language","logout","status/statusBar","theme","router","login","config/config"],function(a,c,i,e,d,g,f,b){function h(){d.init();a.init();c.init();g.init();i.init();e.init();if(b.HAS_GDPR){$("#privacy_span").show();$("#privacy_a").show()}else{$("#privacy_span").hide();$("#privacy_a").hide()}}return{init:h}});

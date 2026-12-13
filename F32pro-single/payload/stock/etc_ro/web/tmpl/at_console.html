@@ -1,0 +1,171 @@
+<style>
+/* stock-override: 让高级设置页与原美化版一致（原厂主题会覆盖 .at-page 基础样式，这里用 id 提高优先级） */
+#at_console_page.at-page{padding:0}
+#at_console_page .form-body{background:#fff;border:1px solid #e6eaf1;border-radius:12px;padding:18px 20px;box-shadow:none}
+#at_console_page .form-title{font-size:15.5px;font-weight:650;color:#1f2937;margin:0 0 14px;padding:0 0 10px 14px;border-bottom:1px solid #e6eaf1;position:relative;line-height:1.5}
+#at_console_page .form-title:before{content:"";position:absolute;left:0;top:4px;width:4px;height:15px;border-radius:3px;background-color:#2f6bff;background-image:linear-gradient(180deg,#2f6bff,#7c5cff)}
+#at_console_page .at-desc{font-size:13.5px;line-height:1.85;color:#5b6b82;background:#f7f9fd;border:1px solid #e6ecf4;border-radius:8px;padding:10px 12px;margin:0 0 12px}
+#at_console_page input[type="text"]{height:40px;line-height:40px;padding:0 13px;border:1px solid #d7dbe3;border-radius:8px;font-size:14px;width:100%;box-sizing:border-box}
+#at_console_page input[type="text"]:focus{border-color:#2f6bff;box-shadow:0 0 0 3px rgba(47,107,255,.14);outline:0}
+#at_console_page .btn-1{height:40px;line-height:40px;padding:0 22px;border:0;border-radius:8px;color:#fff;font-size:14px;font-weight:600;background-color:#2f6bff;background-image:linear-gradient(135deg,#2f6bff,#5b87ff);box-shadow:0 6px 16px rgba(47,107,255,.22);cursor:pointer;width:auto}
+#at_console_page .btn-1:hover{background-image:linear-gradient(135deg,#1d55e6,#4a79f5)}
+#at_console_page .btn-1.btn-success{background-color:#16a34a;background-image:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 6px 16px rgba(22,163,74,.22)}
+#at_console_page .btn-1.btn-success:hover{background-image:linear-gradient(135deg,#15803d,#16a34a)}
+#at_console_page .btn-1.btn-danger{background-color:#dc2626;background-image:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 6px 16px rgba(220,38,38,.22)}
+#at_console_page .btn-1.btn-danger:hover{background-image:linear-gradient(135deg,#b91c1c,#dc2626)}
+#at_console_page textarea{height:auto;min-height:150px;line-height:1.6;padding:10px 12px;border:1px solid #d7dbe3;border-radius:8px;font-size:13.5px;width:100%;box-sizing:border-box}
+#at_console_page .clear-btn{height:30px;line-height:28px;padding:0 12px;border:1px solid #d7dbe3;background:#fff;border-radius:6px;color:#475569;cursor:pointer}
+#at_console_page .cell-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;padding:4px 0 16px;margin-bottom:16px;border-bottom:1px dashed #e6eaf1}
+#at_console_page .cell-item{display:flex;align-items:baseline;gap:8px;min-width:0}
+#at_console_page .cell-label{color:#64748b;font-size:13.5px;white-space:nowrap}
+#at_console_page .cell-value{color:#1f2937;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#at_console_page .cell-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#at_console_page .cell-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+#at_console_page .cell-field>label{color:#475569;font-size:13px;line-height:1.2}
+#at_console_page .cell-field>select{height:40px;padding:0 10px;border:1px solid #d7dbe3;border-radius:8px;font-size:14px;background:#fff;box-sizing:border-box;width:100%}
+#at_console_page .cell-actions{margin-bottom:8px}
+#at_console_page .colorHint{font-size:13px;color:#8a94a6;line-height:1.7}
+</style>
+<link rel="stylesheet" href="css/at.css">
+<div class="at-page" id="at_console_page">
+  <div class="at-bar">
+    <span class="at-dot" id="atc_dot"></span>
+    <span id="atc_state">AT 通道连接中…</span>
+    <span class="spacer"></span>
+    <a href="javascript:void(0)" id="atc_retry">重试连接</a>
+    <a href="javascript:void(0)" id="atc_open">打开独立页面</a>
+  </div>
+
+  <div class="tab-container" id="atc_tabs">
+    <div class="tab active" data-tab="at-tab">AT 命令</div>
+    <div class="tab" data-tab="band-tab">锁频段</div>
+    <div class="tab" data-tab="cell-tab">锁小区</div>
+    <div class="tab" data-tab="imei-tab">修改IMEI</div>
+    <div class="tab" data-tab="debug-tab">调试模式</div>
+    <div class="tab" data-tab="help-tab">工具说明</div>
+  </div>
+
+  <div id="at-tab" class="tab-content active">
+    <div class="form-body">
+      <div class="form-title">AT 终端</div>
+      <div class="content">
+        <div class="at-desc">
+          通过设备的 AT 通道（端口 9090）直接与模块通信。<b>点击下方常用命令会自动填入并立即执行</b>，也可以手动输入后按回车或点「执行」。部分参数修改后需重启设备才生效，请谨慎操作。
+        </div>
+        <div class="at-command-container">
+          <div class="at-input-group">
+            <input id="at_cmd" type="text" placeholder="输入AT命令，例如: AT+CSQ" autocomplete="off"/>
+            <input type="button" class="btn-1" value="执行" id="btn_at_run"/>
+          </div>
+          <div class="at-result-wrap">
+            <textarea id="at_result" rows="8" readonly placeholder="命令执行结果将显示在这里..."></textarea>
+            <button type="button" id="clear-result" class="clear-btn" title="清空结果">清空</button>
+          </div>
+          <div class="command-examples">
+            <h3>常用命令（点击即执行）</h3>
+            <div class="at-cmd-grid">
+              <button type="button" class="at-cmd" data-cmd="AT+CSQ"><span class="at-cmd-name">信号</span><span class="at-cmd-text">AT+CSQ · 查询信号质量</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+ZLTELC?"><span class="at-cmd-name">小区</span><span class="at-cmd-text">AT+ZLTELC? · 查询锁小区状态</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+ZBAND?"><span class="at-cmd-name">频段</span><span class="at-cmd-text">AT+ZBAND? · 查询驻留频段</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+ZLTEBAND?"><span class="at-cmd-name">锁频段</span><span class="at-cmd-text">AT+ZLTEBAND? · 查询已锁定频段</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+COPS?"><span class="at-cmd-name">运营商</span><span class="at-cmd-text">AT+COPS? · 查询当前运营商</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CREG?"><span class="at-cmd-name">注册</span><span class="at-cmd-text">AT+CREG? · 查询网络注册状态</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGREG?"><span class="at-cmd-name">附着</span><span class="at-cmd-text">AT+CGREG? · 查询数据附着状态</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGSN"><span class="at-cmd-name">串号</span><span class="at-cmd-text">AT+CGSN · 查询 IMEI</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGMM"><span class="at-cmd-name">型号</span><span class="at-cmd-text">AT+CGMM · 查询模块型号</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGMR"><span class="at-cmd-name">固件</span><span class="at-cmd-text">AT+CGMR · 查询固件版本</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CIMI"><span class="at-cmd-name">IMSI</span><span class="at-cmd-text">AT+CIMI · 查询 SIM 卡 IMSI</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CNUM"><span class="at-cmd-name">本机号</span><span class="at-cmd-text">AT+CNUM · 查询本机号码</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGEQOSRDP=1"><span class="at-cmd-name">卡速率</span><span class="at-cmd-text">AT+CGEQOSRDP=1 · 查询签约速率</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CPMS?"><span class="at-cmd-name">短信</span><span class="at-cmd-text">AT+CPMS? · 查询短信存储</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CGDCONT?"><span class="at-cmd-name">APN</span><span class="at-cmd-text">AT+CGDCONT? · 查询 APN 配置</span></button>
+              <button type="button" class="at-cmd" data-cmd="AT+CPIN?"><span class="at-cmd-name">卡状态</span><span class="at-cmd-text">AT+CPIN? · 查询 SIM 卡状态</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="band-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">锁频段设置</div>
+      <div class="content">
+        <div class="row-fluid"><label class="span4">当前驻留频段</label><label class="span8" id="current_reside_band">--</label></div>
+        <div class="row-fluid"><label class="span4">当前锁定频段</label><label class="span8" id="current_lock_band">--</label></div>
+        <div class="row-fluid"><label class="span4">选择频段</label><div class="span8" id="band_selection"><div class="loading">加载频段信息...</div></div></div>
+        <div class="form-buttons"><input type="button" class="btn-1" value="锁定选择" id="btn_lock_bands"/></div>
+        <div><label class="colorHint">锁定后稍等即可生效；不勾选任何频段表示不锁定。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cell-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">锁小区设置</div>
+      <div class="content">
+        <div class="cell-grid">
+          <div class="cell-item"><span class="cell-label">当前驻留频点</span><span class="cell-value" id="current_arfcn">--</span></div>
+          <div class="cell-item"><span class="cell-label">当前驻留小区</span><span class="cell-value" id="current_pci">--</span></div>
+          <div class="cell-item"><span class="cell-label">当前驻留频段</span><span class="cell-value" id="current_band">--</span></div>
+          <div class="cell-item"><span class="cell-label">已锁定频点</span><span class="cell-value" id="locked_arfcn">--</span></div>
+          <div class="cell-item"><span class="cell-label">已锁定小区</span><span class="cell-value" id="locked_pci">--</span></div>
+          <div class="cell-item"><span class="cell-label">小区锁定状态</span><span class="cell-value" id="cell_lock_state">--</span></div>
+        </div>
+        <div class="cell-form">
+          <div class="cell-field"><label for="lock_arfcn">锁定频点</label><input id="lock_arfcn" type="text" placeholder="输入要锁定的频点"/></div>
+          <div class="cell-field"><label for="lock_pci">锁定小区</label><input id="lock_pci" type="text" placeholder="输入要锁定的小区ID"/></div>
+          <div class="cell-field"><label for="lock_enable">是否锁定小区</label><select id="lock_enable"><option value="1">锁定</option><option value="0">解锁</option></select></div>
+        </div>
+        <div class="cell-actions"><input type="button" class="btn-1" value="提交" id="btn_set_cell"/></div>
+        <div class="colorHint">锁定后稍等即可生效；不填写频点/小区表示不锁定。</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="imei-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">修改 IMEI</div>
+      <div class="content">
+        <div class="row-fluid"><label class="span4">当前IMEI</label><label class="span8" id="current_imei">--</label></div>
+        <div class="row-fluid"><label class="span4">新IMEI</label>
+          <div class="span8"><div class="imei-input-group">
+            <input id="imei" type="text" maxlength="15" placeholder="请输入15位IMEI号码"/>
+            <input type="button" class="btn-1" value="修改" id="btn_change_imei"/>
+          </div></div>
+        </div>
+        <div><label class="colorHint">修改 IMEI 后需要重启设备才能生效。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="debug-tab" class="tab-content">
+    <div class="form-body">
+      <div class="form-title">调试模式设置</div>
+      <div class="content">
+        <div class="row-fluid"><div class="span4">当前状态</div><div class="span8 debug-status status-off" id="debug_status">--</div></div>
+        <div class="row-fluid"><div class="span8 btn-group">
+          <input type="button" class="btn-1 btn-success" value="开启调试模式" id="btn_debug_on"/>
+          <input type="button" class="btn-1 btn-danger" value="关闭调试模式" id="btn_debug_off"/>
+        </div></div>
+        <div><label class="colorHint">调试模式可用于高级诊断和故障排除；切换后设备会重新启动。</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="help-tab" class="tab-content">
+    <div class="form-body">
+      <div class="content">
+        <div class="help-section">
+          <h3>使用说明</h3>
+          <ol>
+            <li>本页通过设备的 AT 通道（端口 9090）直接与模块通信，无需跳转。</li>
+            <li>部分参数修改后需重启设备才能生效。</li>
+            <li>修改设备参数可能导致失去保修，请谨慎操作。</li>
+            <li>如果上方显示"AT 通道未连接"，可点击「重试连接」或「打开独立页面」。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

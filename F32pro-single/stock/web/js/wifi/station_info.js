@@ -1,0 +1,1 @@
+define(["underscore","jquery","knockout","config/config","service"],function(d,f,c,b,a){function e(){var h=this;var i=a.getCurrentlyAttachedDevicesInfo();h.deviceInfo=c.observableArray(i.attachedDevices)}function g(){var h=f("#container")[0];c.cleanNode(h);var i=new e();c.applyBindings(i,h)}return{init:g}});

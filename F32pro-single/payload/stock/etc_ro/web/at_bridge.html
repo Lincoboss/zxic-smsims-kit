@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>AT Bridge</title></head><body>
+<script>
+/* AT 桥接页（由 :9090 的 atweb 提供）：同源 XHR 访问 /goform/*
+   安全约定：本页只做 XHR，不创建表单、不做任何导航，绝不影响父页面 */
+(function () {
+  var TOKEN = (window.location.hash || '').replace(/^#/, '');
+  function post(msg) { msg.token = TOKEN; try { parent.postMessage(JSON.stringify(msg), '*'); } catch (e) {} }
+  function enc(v) { return encodeURIComponent(v); }
+
+  function req(url, cb) {
+    if (!url || typeof url !== 'string' || url.charAt(0) !== '/') { cb(0, 'bad url'); return; }
+    var done = false;
+    function fin(st, tx) { if (!done) { done = true; cb(st, tx); } }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', url, true);
+      try { x.timeout = 12000; } catch (e) {}
+      x.onreadystatechange = function () { if (x.readyState === 4) { fin(x.status, x.responseText || ''); } };
+      x.onerror = function () { fin(0, 'XHR_NETWORK_ERROR(可能被浏览器扩展拦截)'); };
+      x.ontimeout = function () { fin(0, 'XHR_TIMEOUT'); };
+      x.send();
+    } catch (e) { fin(0, 'xhr fail: ' + e.message); }
+    setTimeout(function () { fin(0, 'XHR_TIMEOUT'); }, 12500);
+  }
+
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d || typeof d !== 'object' || !d.t) { return; }
+    if (TOKEN && d.token !== TOKEN) { return; }
+    if (d.t === 'ping') { post({ id: d.id, ok: true, text: 'pong' }); return; }
+    if (d.t === 'at') {
+      req('/goform/goform_set_cmd_process?goformId=EXECUTE_AT_COMMAND&at_cmd=' + enc(d.c),
+        function (s, t) { post({ id: d.id, ok: s === 200, text: t, code: s }); });
+      return;
+    }
+    if (d.t === 'get') {
+      req('/goform/goform_get_cmd_process?cmd=' + enc(d.c),
+        function (s, t) { post({ id: d.id, ok: s === 200, text: t, code: s }); });
+      return;
+    }
+    if (d.t === 'set') {
+      req('/goform/goform_set_cmd_process?' + d.q,
+        function (s, t) { post({ id: d.id, ok: s === 200, text: t, code: s }); });
+      return;
+    }
+  });
+  if (window.top === window) { return; }   /* 仅作内嵌桥接页 */
+  post({ t: 'ready' });
+})();
+</script>
+</body></html>

@@ -1,0 +1,1 @@
+define(["config/menu","language","logout","status/statusBar","theme","router","login","config/config"],function(g,f,m,k,d,h,j,b){function l(){d.init(),g.init(),f.init(),h.init(),m.init(),k.init(),$("#privacy_span").hide(),$("#privacy_a").hide(),$("#footer .extendLink").hide(),$("#footer span[trans='vertical_bar']").hide()}return{init:l}});
