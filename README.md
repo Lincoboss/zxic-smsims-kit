@@ -13,7 +13,7 @@
 | 守护进程 | `supervisor.sh` | 每 10 秒检查两个进程，按 `mode` 拉起、退避重试 |
 | 页面补丁 | `webpatch.c`（内置于 `zxct-ims`） | 运行时把 IMS 状态徽标与发短信逻辑注入原厂 Web 页面 |
 
-目标设备：中兴 U10L / U15 / F32 等同平台 32 位 ARM（armv7 + uClibc）设备。
+目标设备：中兴 U10L / U15 / F32 / F32 Pro Single 等同平台 32 位 ARM（armv7 + uClibc）设备。
 安装目录：`/mnt/userdata/smsims`，配置与数据库在 `/mnt/userdata/etc_rw/`。
 
 安装包同时提供两种二进制：**内置版**（SQLite 3.45.1 静态编入）与**精简版**（SQLite 动态链接），安装时再组合成三种运行库方式：内置版、随包版（自带 `libsqlite.so`）、精简版（使用设备库）。
@@ -93,6 +93,7 @@ zxic-smsims\
 ### 4.1 交互与参数
 
 - 交互选项全部竖排：安装内容（完整版 / 仅 IMS / 仅短信转发）、运营商（移动 / 联通 / 电信 / 广电，多选用英文逗号）、SQLite 运行库（内置版 / 随包版 / 精简版）。
+- 默认值（设备无配置文件时）：`mode=full`、`operators=unicom,telecom,broadnet`、`sqlite=system`（精简版）。设备已有配置时沿用设备上的值。
 - 支持参数：`-Mode full|ims|web`、`-Operators mobile,unicom,...`、`-Sqlite static|bundle|system`、`-Auto`、`-NoReboot`。
 - 「仅短信转发」不询问运营商，但仍会询问 SQLite 运行库（短信转发本身也依赖 SQLite）。
 - 先检测设备上已安装的组件并完成完整版合并，再询问运营商与运行库，保证菜单显示的体积与实际安装内容一致。
@@ -132,8 +133,10 @@ SQLite 运行库（未压缩上限，jffs2 实际更小）：
 2. 设备端 `install.sh` 用 `mv` 把临时包改名到安装目录，避免“临时包 + 目标文件”双份占用。
 3. 写入时若空间不足，明确报错并退出；PC 端检测到没有“安装完成”标记即中止，不再进入重启验证。
 4. 写入 `smsims.conf`（`mode/operators/sqlite/sms_db`），设置 `path_sh`，启动服务。
+   - `keep_sms` 仅在配置文件中**不存在该行**时写入，重装不会覆盖用户已调过的值；写入值取设备 NV `sms_nv_capability` 的一半，页面显示的「存储数」为该值 +1。
 5. 短信容量与数据库参数只在值变化时重写并重启，避免每次安装多一次重启。
 6. 随包版把 `libsqlite.so` 安装到 `/mnt/userdata/smsims/lib/`；切到内置版或精简版时删除该目录，避免旧库被误加载。
+7. 试运行检测 zxct-ims 进程时最多等 40 秒（supervisor 需先拉起短信转发、确认基线后才启动 IMS），超时才判定失败并回滚。
 
 ### 4.5 三种 SQLite 运行库方式
 
@@ -171,6 +174,7 @@ SQLite 运行库（未压缩上限，jffs2 实际更小）：
 
 - 默认读取 `/mnt/userdata/etc_rw/sms.db`（设备短信库，路径来自 `smswebhook.conf` 的 `sms_db`），不依赖 Web API。
 - 首次运行写入基线：`baseline_done=1` / `last_id`，避免把历史短信全部转发。
+- `supervisor.sh` 的 `baseline_ready()` 判定：配置不存在、或虽存在但**没有任何启用的推送目标**（邮箱四项不全、平台未启用或 webhook 为空）时直接视为就绪；否则等待 `baseline_done=1`，最多 9 个轮询周期（约 90 秒）后兜底放行。这样全新安装且未配推送目标时不会卡住 IMS 启动。
 - 轮询间隔、保留条数、数据库路径均来自 `smswebhook.conf`。
 
 ### 6.2 转发逻辑
@@ -197,7 +201,7 @@ SQLite 运行库（未压缩上限，jffs2 实际更小）：
 ### 6.4 清理旧短信（prune）
 
 - 由 `keep_sms` 控制，在转发推进 `last_id` 后执行，只删除 `id <= last_id` 的记录，未转发的短信不会被删。
-- 保留条数按整张 `sms` 表统计（收发混存），本机发送的记录同样占用额度。
+- 保留条数按整张 `sms` 表统计（收发混存），本机发送的记录同样占用额度；页面显示的「存储数」是 `keep_sms + 1`。
 - 排队待重试、待补齐的长短信会压低可删水位，避免删掉之后仍需读取内容的记录。
 - 删除连接的锁等待为 5 秒，与 zxct-ims 收短信写入并发时不会立即失败；失败日志包含 SQLite 原始错误码（如 `code=5: database is locked`），并按 5 分钟节流。
 
@@ -216,18 +220,23 @@ SQLite 运行库（未压缩上限，jffs2 实际更小）：
 ### 7.2 SIM 身份读取
 
 1. 通过内部 IPC（`dlopen libnvram/libsoftap/libatutils` + `send_app_req`）发送 AT；失败回退 `127.0.0.1:80` goform。
-2. 兼容不同固件的 AT 回复事件号：`0x152f` / `0x1530`（U15）/ `0x1531`。
-3. 读取 IMSI；USIM 通道选择失败时可用 IMSI 推导默认身份。
+2. 兼容不同固件的 AT 回复事件号：`0x152f`、`0x1530`（U15）、`0x1531`（U10L / F32 Pro）、`0x1534`（F32 Pro Single）。白名单缺项会导致读不到 IMSI 并误报「无 SIM 卡」。
+3. 读取 IMSI；USIM 通道选择失败时可用 IMSI 推导默认身份。F32 Pro / U10L 固件不支持 `AT+CCHO`，此时不放弃 `AT+ZSIM`，改用基本通道继续。
 4. APDU 兼容（U15）：
    - 选文件先按 `P2=0x00/0x04`，被拒（`6B00` / `CME 6004`）时自动用 `P2=0x0C` 重试；
    - `P2=0x0C` 不返回 FCI 时，改用 `AT+CRSM=192,<文件ID>` 解析文件结构；
    - 只有 `9000` 才算成功，`6B00` 不再误判。
+5. AUTH 形态回退（F32 Pro Single）：
+   - 该固件会静默丢弃 40 字节的 AUTHENTICATE 长帧，因此按「不带引号 40 字节 → 不带引号 39 字节 → 带引号 40 字节 → 带引号 39 字节」依次尝试，任一形态拿到回复即采用；
+   - AUTH 等待时间从 30 秒收紧到 5 秒（`USIM_AUTH_TIMEOUT_MS`）；
+   - 挑战只在首次登记，回退尝试不会重放同一挑战；
+   - 只在 AUTH 失败后触发，U10L / F32 Pro 的正常路径不受影响。
 
 ### 7.3 注册流程
 
 1. `operator_gate` 校验当前 PLMN 是否在允许列表（移动/联通/电信/广电），不支持则退出码 3。
 2. 建立 PDN/IMS 承载，走 ESP/IPSec（`esp_null` / `ims_activate` / `ims_security`）。
-3. SIP REGISTER + AKA 鉴权（`ims_challenge` / `ims_digest` / `milenage`），成功后每 5 秒轮询状态，按周期重新注册。
+3. SIP REGISTER + AKA 鉴权（`ims_challenge` / `ims_digest`，算法 AKAv1-MD5；AKA 运算由 SIM 卡完成，程序不内置 Milenage），成功后每 5 秒轮询状态，按周期重新注册。
 4. 支持 `POST /reregister`：关闭当前 SIP 通道，重新建连并再次 REGISTER，进程不退出、页面补丁不卸载。
 
 ### 7.4 短信收发
